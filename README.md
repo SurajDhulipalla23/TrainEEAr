@@ -51,13 +51,13 @@ A labelled session is a directory with a `video.*` file and a `labels.csv`
 every fifth frame:
 
 ```bash
-traineear label data/phantom/session01 --every 5
+traineear label data/session01 --every 5
 ```
 
 Then score every method on every session under a directory:
 
 ```bash
-traineear eval data/phantom --out results/phantom
+traineear eval data --out results/my-sessions
 ```
 
 This writes `results.md`, `results.json` and an error-curve figure. Metrics:
@@ -65,13 +65,65 @@ detection rate, false outputs when the tool is out of view, accuracy within a
 pixel tolerance (a miss counts as a failure), median and 95th-percentile error,
 error on occluded frames, jitter, and per-frame latency.
 
-## Results so far: synthetic sequences only
+## Results
 
-There are no labelled recordings from the phantom yet, so nothing below is
-performance on the device. Until there are, the harness runs on seven rendered
-sequences, each isolating one condition that breaks threshold tracking. They
-show how each method responds to a condition, under an appearance model chosen
-by hand.
+There are no recordings from the physical trainer, and none will be added, so
+this repository does not report device performance. It reports two things: how
+the methods do on real surgical video from a public dataset, and how they
+respond to controlled conditions in rendered sequences.
+
+### Real surgery: EndoVis'15 rigid instruments
+
+Four laparoscopic colorectal surgeries, 45 annotated frames each (180 in
+total), 640x480. The annotated point is the end of the shaft, where it meets
+the jaws. Where a frame has two instruments, an output is scored against the
+nearer one, which favours a single-point tracker.
+
+| Method | Detection rate | Accuracy @ 10 px | Median error (px) | P95 error (px) |
+|---|---|---|---|---|
+| `topmost` | 100.0% | 0.0% | 433.1 | 621.9 |
+| `topmost+legacy-kf` | 100.0% | 0.0% | 432.0 | 625.3 |
+| `topmost+kf` | 100.0% | 0.0% | 433.1 | 621.9 |
+| `shaft` | 63.3% | 1.7% | 289.7 | 530.4 |
+| `shaft+kf` | 66.1% | 1.7% | 289.5 | 556.4 |
+
+Every method fails. The cause is the premise all of them share, that the tool
+is the dark region of the image:
+
+| Surgery | Shaft pixels kept by the dark threshold | Thresholded pixels on an instrument |
+|---|---|---|
+| OP1 | 51% | 34% |
+| OP2 | 58% | 10% |
+| OP3 | 19% | 24% |
+| OP4 | 0% | 0% |
+
+Real shafts are grey or carry white lettering, and most dark pixels are
+shadow or the black surround of the endoscope view. No change to contour
+selection or filtering can recover a tool the segmentation never finds, so the
+next method has to learn instrument appearance from data. Full tables are in
+[results/endovis15/results.md](results/endovis15/results.md).
+
+To reproduce, download `Tracking_Rigid_Training.zip` (2 GB) from the
+[EndoVis'15 instrument sub-challenge data page](https://endovissub-instrument.grand-challenge.org/Data/),
+extract it, and run:
+
+```bash
+traineear eval --endovis15 path/to/Tracking_Rigid_Training/Training --out results/endovis15
+python -m traineear.endovis path/to/Tracking_Rigid_Training/Training
+```
+
+The dataset ships without a licence statement, so none of its images are in
+this repository. Reference: Bodenstedt et al., "Comparative evaluation of
+instrument segmentation and tracking methods in minimally invasive surgery",
+2018.
+
+### Controlled conditions: synthetic sequences
+
+Seven rendered sequences, each isolating one condition that breaks threshold
+tracking, with a dark tool on a bright background. That is the regime the
+threshold methods were designed for, and the appearance model is chosen by
+hand, so these numbers show how each method responds to a condition when its
+premise holds. They say nothing about real surgery, as the table above shows.
 
 ```bash
 traineear eval --synthetic --out results/synthetic
@@ -108,20 +160,20 @@ What these runs show:
   new one. The new filter earns its place by rejecting detections that jump to
   another contour (lower P95 error) and by carrying the track through short
   dropouts.
-* The threshold detector still fails when a cavity merges with the shaft, when
-  glare washes out the tip itself, and when several conditions combine (37%).
-  That is the case for a learned keypoint model, which this harness is built to
-  compare against the same ground truth.
+* Even here the threshold detector fails when a cavity merges with the shaft,
+  when glare washes out the tip itself, and when several conditions combine
+  (37%).
 
 Full tables are in [results/synthetic/results.md](results/synthetic/results.md).
 
 ## Not done yet
 
-* Labelled recordings inside the phantom, and results on them.
+* A learned instrument detector, trained and tested on separate surgeries, as
+  a further method on the same ground truth. The real-surgery result above is
+  the reason it is needed.
 * Kalman noise parameters fitted from data. The defaults are starting values.
 * Errors in millimetres. That needs camera calibration and a second view;
   pixel error from one camera is not a physical distance.
-* A learned tooltip detector as a further method.
 * Comparing a resident's tool path with an expert's.
 * The no-go-zone electronics (firmware and schematic are not in this repository).
 

@@ -19,7 +19,7 @@ import json
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Iterable, Iterator
+from typing import Callable, Iterable, Iterator, Sequence
 
 import cv2
 import numpy as np
@@ -43,10 +43,21 @@ class Label:
     x: float | None = None
     y: float | None = None
     occluded: bool = False
+    # Further valid targets in the same frame (a second instrument). A tracker
+    # that reports one point is scored against the nearest target. In-memory
+    # only: labels.csv holds one point per frame.
+    others: tuple[tuple[float, float], ...] = ()
 
     def __post_init__(self) -> None:
         if self.visible and (self.x is None or self.y is None):
             raise ValueError(f"frame {self.frame}: a visible label needs x and y")
+        if self.others and not self.visible:
+            raise ValueError(f"frame {self.frame}: only a visible label can have other targets")
+
+    @property
+    def targets(self) -> tuple[tuple[float, float], ...]:
+        """Every valid target point in this frame (empty if the tip is out of view)."""
+        return ((self.x, self.y), *self.others) if self.visible else ()
 
 
 def save_labels(path: Path | str, labels: Iterable[Label]) -> None:
@@ -54,6 +65,8 @@ def save_labels(path: Path | str, labels: Iterable[Label]) -> None:
         writer = csv.DictWriter(f, fieldnames=_LABEL_FIELDS)
         writer.writeheader()
         for lab in sorted(labels, key=lambda l: l.frame):
+            if lab.others:
+                raise ValueError(f"frame {lab.frame}: labels.csv cannot hold several targets")
             writer.writerow(
                 {
                     "frame": lab.frame,
@@ -97,6 +110,15 @@ def read_video(path: Path | str) -> Iterator[Frame]:
             index += 1
     finally:
         cap.release()
+
+
+def read_image_sequence(paths: Sequence[Path | str], fps: float) -> Iterator[Frame]:
+    """Yield frames from image files, in the order given, ``1 / fps`` apart."""
+    for index, path in enumerate(paths):
+        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        if image is None:
+            raise FileNotFoundError(f"cannot read image {path}")
+        yield Frame(index, index / fps, image)
 
 
 def read_camera(device: int = 0) -> Iterator[Frame]:

@@ -8,6 +8,7 @@ from pathlib import Path
 import cv2
 
 from . import synthetic
+from .endovis import load_endovis15_rigid
 from .evaluate import evaluate
 from .report import to_markdown, write_report
 from .session import discover_sessions, find_video, read_camera, read_video, write_session
@@ -81,6 +82,8 @@ def _cmd_label(args: argparse.Namespace) -> int:
 def _cmd_eval(args: argparse.Namespace) -> int:
     if args.synthetic:
         sessions = [synthetic.session(c) for c in synthetic.default_suite(args.frames, args.seed)]
+    elif args.endovis15:
+        sessions = load_endovis15_rigid(args.endovis15)
     else:
         sessions = discover_sessions(args.data)
         if not sessions:
@@ -121,6 +124,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("eval", help="evaluate tracking methods against ground truth")
     p.add_argument("data", nargs="?", default="data", help="directory of labelled sessions")
     p.add_argument("--synthetic", action="store_true", help="use the built-in synthetic suite instead")
+    p.add_argument(
+        "--endovis15",
+        metavar="DIR",
+        help="use the EndoVis'15 rigid tracking data: the extracted Training directory",
+    )
     p.add_argument("--methods", nargs="+", choices=METHODS, default=list(METHODS))
     p.add_argument("--tolerance", type=float, default=10.0, help="accuracy tolerance in px")
     p.add_argument("--out", default="results")
