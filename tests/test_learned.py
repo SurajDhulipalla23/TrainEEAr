@@ -149,7 +149,7 @@ def test_learned_methods_run_in_the_evaluation(trained):
     result = evaluate(
         sessions,
         ["shaft", "learned", "learned+kf"],
-        checkpoint_for=lambda s: learned.held_out_checkpoint(out, s.name.removeprefix("endovis15-")),
+        checkpoint_for=lambda s: learned.held_out_checkpoint(out, s.meta["surgery"]),
     )
     for method in ("learned", "learned+kf"):
         assert len(result.records[method]) == 6
@@ -180,3 +180,54 @@ def test_fit_report_covers_training_and_held_out_frames(trained, tmp_path, capsy
     assert learned.main([str(root), str(out), "--json", str(tmp_path / "fit.json")]) == 0
     assert "OP1: its training frames" in capsys.readouterr().out
     assert json.loads((tmp_path / "fit.json").read_text())["tolerance_px"] == 10.0
+
+
+def test_frames_without_masks_train_the_heatmap_only():
+    with_mask = sample_with_blob()
+    without = learned.Sample(with_mask.image, None, with_mask.points)
+    rng = np.random.default_rng(0)
+    assert learned.augment(without, rng).classes is None
+    assert learned.resize_sample(without, 0.5).classes is None
+    _, heat, seg = learned.make_batch([with_mask, without], 2.0)
+    assert (seg[1] == learned.IGNORE).all() and (seg[0] != learned.IGNORE).all()
+    assert heat[1].max() > 0.9
+
+    logits = torch.zeros(1, 3, 120, 160, requires_grad=True)
+    prediction = torch.zeros(1, 1, 120, 160, requires_grad=True)
+    loss, _, seg_loss = learned.loss_fn(prediction, logits, heat[1:], seg[1:], 0.5)
+    assert torch.isfinite(loss) and float(seg_loss) == 0.0
+    loss.backward()  # still differentiable when no pixel has a segmentation label
+
+
+def test_step_budget_sets_the_number_of_epochs():
+    samples = [sample_with_blob() for _ in range(4)]
+    cfg = learned.TrainConfig(steps=3, batch_size=2, pretrained=False, input_scale=0.25)
+    _, history = learned.train(samples, cfg, torch.device("cpu"), log=lambda *_: None)
+    assert len(history) == 2  # 2 steps per epoch, so 3 steps round to 2 epochs
+
+
+def test_holding_out_a_surgery_removes_all_of_its_recordings(tmp_path):
+    from test_endovis import make_test_set
+
+    for name in ("OP1", "OP2"):
+        make_surgery(tmp_path / "Training", name, n=6, labelled=(0, 2, 4))
+    recordings = endovis.find_recordings(tmp_path / "Training", make_test_set(tmp_path))
+    groups = learned.samples_by_surgery(recordings)
+    assert {k: len(v) for k, v in groups.items()} == {"OP1": 5, "OP2": 3, "OP5": 2}
+    assert sum(s.classes is None for s in groups["OP1"]) == 2  # its test-set frames
+    assert all(s.classes is None for s in groups["OP5"])
+
+    cfg = learned.TrainConfig(steps=1, batch_size=2, pretrained=False, input_scale=0.25)
+    out = tmp_path / "models"
+    summary = learned.train_leave_one_surgery_out(recordings, out, cfg, device="cpu", log=lambda *_: None)
+    assert summary["folds"]["OP1"]["trained_on"] == ["OP2", "OP5"]
+    assert summary["folds"]["OP1"]["train_frames"] == 5
+    assert summary["folds"]["OP5"]["train_frames"] == 8
+
+    sessions = [r.session() for r in recordings]
+    result = evaluate(
+        sessions, ["learned"], checkpoint_for=lambda s: learned.held_out_checkpoint(out, s.meta["surgery"])
+    )
+    assert len(result.records["learned"]) == 10
+    report = learned.fit_report(recordings, out)
+    assert report["folds"]["OP1"]["held_out"]["frames"] == 5

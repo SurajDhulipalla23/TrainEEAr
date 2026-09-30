@@ -80,28 +80,35 @@ respond to controlled conditions in rendered sequences.
 
 ### Real surgery: EndoVis'15 rigid instruments
 
-Four laparoscopic colorectal surgeries, 45 annotated frames each (180 in
-total), 640x480. The annotated point is the end of the shaft, where it meets
-the jaws. Where a frame has two instruments, an output is scored against the
-nearer one, which favours a single-point tracker.
+Six laparoscopic colorectal surgeries, 356 annotated frames, 640x480. The
+dataset's training set has four surgeries (OP1 to OP4, 45 annotated frames
+each, with reference masks). Its test set has about 15 further annotated
+frames of each of those four, from the seconds that follow, and two more
+surgeries (OP5 and OP6, 59 frames each), with point annotations only.
+
+The annotated point is the end of the shaft, where it meets the jaws. Where a
+frame has two instruments, an output is scored against the nearer one, which
+favours a single-point tracker.
 
 | Method | Detection rate | Accuracy @ 10 px | Median error (px) | P95 error (px) |
 |---|---|---|---|---|
-| `topmost` | 100.0% | 0.0% | 433.1 | 621.9 |
-| `topmost+legacy-kf` | 100.0% | 0.0% | 432.0 | 625.3 |
-| `topmost+kf` | 100.0% | 0.0% | 433.1 | 621.9 |
-| `shaft` | 63.3% | 1.7% | 289.7 | 530.4 |
-| `shaft+kf` | 66.1% | 1.7% | 289.5 | 556.4 |
-| `learned` | 22.2% | 15.6% | 6.0 | 16.9 |
-| `learned+kf` | 45.0% | 19.4% | 11.3 | 136.7 |
+| `topmost` | 100.0% | 0.0% | 413.2 | 617.7 |
+| `topmost+legacy-kf` | 100.0% | 0.0% | 412.4 | 620.1 |
+| `topmost+kf` | 100.0% | 0.0% | 414.6 | 617.7 |
+| `shaft` | 57.3% | 1.1% | 339.7 | 530.2 |
+| `shaft+kf` | 65.4% | 1.1% | 322.7 | 532.1 |
+| `learned` | 30.1% | 17.4% | 8.2 | 24.2 |
+| `learned+kf` | 49.7% | 15.4% | 16.2 | 211.2 |
 
 The learned rows are leave-one-surgery-out: each surgery is scored by a model
-trained only on the other three. Errors are over frames where a method gave
-an output; accuracy counts a missing output as a failure.
+trained only on the other five, and every recording of a surgery is held out
+together. Errors are over frames where a method gave an output; accuracy
+counts a missing output as a failure.
 
 #### Why the threshold methods fail
 
-All five share one premise, that the tool is the dark region of the image:
+All five share one premise, that the tool is the dark region of the image.
+On the four surgeries that have reference masks:
 
 | Surgery | Shaft pixels kept by the dark threshold | Thresholded pixels on an instrument |
 |---|---|---|
@@ -118,82 +125,125 @@ selection or filtering can recover a tool the segmentation never finds.
 
 A ResNet-18 encoder (ImageNet weights) with a small top-down decoder predicts
 a heatmap that peaks at the end of each shaft, plus a shaft/jaw segmentation
-used only as an auxiliary training signal. It is trained on 135 annotated
-frames per fold with flips, rotation, scaling and colour jitter. The detection
-threshold is set per model so that 95% of its own training frames produce an
-output; no held-out frame is used to set it.
+used only as an auxiliary training signal. Each model is trained on about 296
+annotated frames with flips, rotation, scaling and colour jitter; frames
+without a reference mask train the heatmap only. The detection threshold is
+set per model so that 95% of its own training frames produce an output; no
+held-out frame is used to set it.
 
-It is accurate when it is confident and silent otherwise: a 6 px median error
-on the 22% of unseen-surgery frames where it reports, against about 290 px for
-the best threshold method. That is still far from a usable tracker. By surgery:
+It is accurate when it is confident and silent otherwise: an 8 px median
+error on the 30% of unseen-surgery frames where it reports, against about
+320 px for the best threshold method. That is still far from a usable
+tracker, and it depends heavily on the surgery:
 
-| Held-out surgery | `learned` detection rate | `learned` accuracy @ 10 px | `learned+kf` detection rate | `learned+kf` accuracy @ 10 px |
-|---|---|---|---|---|
-| OP1 | 16% | 15.6% | 36% | 15.6% |
-| OP2 | 0% | 0.0% | 4% | 2.2% |
-| OP3 | 36% | 20.0% | 64% | 22.2% |
-| OP4 | 38% | 26.7% | 76% | 37.8% |
+| Held-out surgery | Frames | `learned` detection rate | `learned` accuracy @ 10 px | `learned+kf` detection rate | `learned+kf` accuracy @ 10 px |
+|---|---|---|---|---|---|
+| OP1 | 60 | 48% | 40.0% | 63% | 40.0% |
+| OP2 | 60 | 15% | 5.0% | 28% | 5.0% |
+| OP3 | 58 | 50% | 24.1% | 79% | 17.2% |
+| OP4 | 60 | 58% | 26.7% | 85% | 23.3% |
+| OP5 | 59 | 8% | 8.5% | 41% | 6.8% |
+| OP6 | 59 | 0% | 0.0% | 2% | 0.0% |
 
-The limit is generalisation to a new surgery, not fitting. Locating the
-heatmap peak without the threshold, on each model's training frames and on the
-surgery it never saw:
+OP5 and OP6 are the cleanest test here: the training configuration was fixed
+before any model was scored on them. Together they come to 4.2% within 10 px
+(5 of 118 frames). In the frames inspected they are close-up views of a
+bloodier field, with the shaft end often at the edge of the image, unlike the
+wider views in OP1 to OP4.
+
+The Kalman filter raises how often a point is reported from 30% to 50% by
+coasting between confident detections, but the extra points are mostly wrong:
+accuracy falls from 17.4% to 15.4% and the P95 error rises from 24 px to
+211 px.
+
+#### Did more training surgeries help?
+
+An earlier run trained each model on three surgeries (135 frames, the
+training set only). Both runs used about 3,200 training steps, and the
+comparison below is on frames both can be scored on:
+
+| Frames | Training surgeries | `learned` detection rate | `learned` accuracy @ 10 px | `learned+kf` accuracy @ 10 px | Peak within 10 px, no threshold |
+|---|---|---|---|---|---|
+| OP1 to OP4, training set (180) | 3 | 22.2% | 15.6% | 19.4% | 45.6% |
+| OP1 to OP4, training set (180) | 5 | 44.4% | 27.8% | 24.4% | 46.7% |
+| OP1 to OP4, test set (58) | 3 | 12.1% | 5.2% | 6.9% | 27.6% |
+| OP1 to OP4, test set (58) | 5 | 37.9% | 12.1% | 12.1% | 29.3% |
+
+Accuracy rose because the models report about twice as often, not because
+they look in a better place: the heatmap peak is within 10 px of a shaft end
+about as often as before. With the same step budget spread over twice the
+data, the five-surgery models fit their training frames less tightly, so
+their calibrated thresholds are lower (0.60 to 0.69, against 0.73 to 0.80).
+How much of the gain is the lower threshold and how much is higher confidence
+on unseen frames was not measured.
+
+The limit remains generalisation to a new surgery. Locating the heatmap peak
+without the threshold, on each model's training frames and on the surgery it
+never saw:
 
 | Model | Frames | Reported | Median peak height | Peak within 10 px | Median peak error (px) |
 |---|---|---|---|---|---|
-| Without OP1, on its training frames | 135 | 95% | 0.93 | 99% | 2.6 |
-| Without OP1, on OP1 (unseen) | 45 | 16% | 0.51 | 49% | 11.1 |
-| Without OP2, on its training frames | 135 | 95% | 0.96 | 99% | 2.5 |
-| Without OP2, on OP2 (unseen) | 45 | 0% | 0.36 | 31% | 58.1 |
-| Without OP3, on its training frames | 135 | 95% | 0.94 | 99% | 2.3 |
-| Without OP3, on OP3 (unseen) | 45 | 36% | 0.71 | 42% | 10.6 |
-| Without OP4, on its training frames | 135 | 95% | 0.92 | 98% | 2.5 |
-| Without OP4, on OP4 (unseen) | 45 | 38% | 0.67 | 60% | 6.9 |
+| Without OP1, on its training frames | 296 | 95% | 0.89 | 96% | 3.6 |
+| Without OP1, on OP1 (unseen) | 60 | 48% | 0.61 | 55% | 9.3 |
+| Without OP2, on its training frames | 296 | 95% | 0.91 | 94% | 3.9 |
+| Without OP2, on OP2 (unseen) | 60 | 15% | 0.41 | 38% | 18.7 |
+| Without OP3, on its training frames | 298 | 95% | 0.90 | 93% | 3.0 |
+| Without OP3, on OP3 (unseen) | 58 | 50% | 0.69 | 34% | 13.3 |
+| Without OP4, on its training frames | 296 | 95% | 0.90 | 93% | 3.1 |
+| Without OP4, on OP4 (unseen) | 60 | 58% | 0.65 | 42% | 11.3 |
+| Without OP5, on its training frames | 297 | 95% | 0.88 | 93% | 3.4 |
+| Without OP5, on OP5 (unseen) | 59 | 8% | 0.37 | 41% | 12.5 |
+| Without OP6, on its training frames | 297 | 95% | 0.91 | 93% | 3.3 |
+| Without OP6, on OP6 (unseen) | 59 | 0% | 0.05 | 3% | 169.4 |
 
-Each model puts the peak within 10 px on 98% to 99% of its training frames and
-on 31% to 60% of a surgery it has not seen, and its confidence falls with it,
-so the calibrated threshold silences most unseen frames. Three surgeries are
-too few to learn what an instrument looks like in a fourth. The unseen-surgery
-rows are a diagnostic, not an operating point: picking a threshold from them
-would be selecting on the test surgeries.
+Each model puts the peak within 10 px on 93% to 96% of its training frames and
+on 3% to 55% of a surgery it has not seen. Five surgeries from one dataset are
+still too few to learn what an instrument looks like in a sixth. The
+unseen-surgery rows are a diagnostic, not an operating point: picking a
+threshold from them would be selecting on the test surgeries.
 
-The Kalman filter roughly doubles how often a point is reported by coasting
-between confident detections, at the cost of larger errors while it coasts
-(P95 136.7 px against 16.9 px).
+#### Runs
 
-Two training runs were made, and both looked at the same held-out surgeries:
+Three training runs were made, and all three were scored on the same 180
+held-out frames of OP1 to OP4:
 
-| Run | Training | Threshold | `learned` detection rate | `learned` accuracy @ 10 px | `learned+kf` accuracy @ 10 px |
-|---|---|---|---|---|---|
-| 1 | 60 epochs, full resolution | fixed at 0.3 | 18.9% | 7.8% | 8.9% |
-| 2 (reported above) | 200 epochs, half resolution | calibrated on training frames | 22.2% | 15.6% | 19.4% |
+| Run | Training surgeries per model | Training | Threshold | `learned` detection rate | `learned` accuracy @ 10 px | `learned+kf` accuracy @ 10 px |
+|---|---|---|---|---|---|---|
+| 1 | 3 | 60 epochs, full resolution | fixed at 0.3 | 18.9% | 7.8% | 8.9% |
+| 2 | 3 | 200 epochs (3,200 steps), half resolution | calibrated on training frames | 22.2% | 15.6% | 19.4% |
+| 3 (reported above) | 5 | 3,200 steps, half resolution | calibrated on training frames | 44.4% | 27.8% | 24.4% |
 
 Run 1 underfitted its own training frames (peak within 10 px on 59% to 76% of
 them), which is why the schedule and threshold were changed; that decision
-used training frames only. Its results are kept in
-[results/endovis15-learned-run1](results/endovis15-learned-run1/results.md).
-One seed per run, so the run-to-run spread is not measured, and with four
-surgeries the per-surgery numbers are the ones to read.
+used training frames only. Run 3 changed only the data, and its step budget
+was set to match run 2 before training. Results of the earlier runs are kept
+in [results/endovis15-learned-run1](results/endovis15-learned-run1/results.md)
+and [results/endovis15-learned-run2](results/endovis15-learned-run2/results.md).
+One seed per run, so the run-to-run spread is not measured, and the
+per-surgery numbers are the ones to read.
 
 Full tables are in [results/endovis15/results.md](results/endovis15/results.md).
 
 #### Reproducing
 
-Download `Tracking_Rigid_Training.zip` (2 GB) from the
+Download `Tracking_Rigid_Training.zip`, `Tracking_Rigid_Testing_Revision.zip`
+(2 GB each) and `Tracking_Rigid_Testing_GT.zip` from the
 [EndoVis'15 instrument sub-challenge data page](https://endovissub-instrument.grand-challenge.org/Data/)
-and extract it. With `DATA` set to the extracted `Training` directory:
+and extract them. With `DATA` set to the extracted `Training` directory,
+`TEST` to the extracted `Testing` directory and `GT` to the directory of
+ground-truth CSV files:
 
 ```bash
-traineear eval --endovis15 $DATA --out results/endovis15      # threshold methods
-python -m traineear.endovis $DATA                             # why they fail
-traineear train-endovis $DATA --out models/endovis15-loso     # one model per held-out surgery
-traineear eval --endovis15 $DATA --learned models/endovis15-loso --out results/endovis15
-python -m traineear.learned $DATA models/endovis15-loso       # training fit against unseen surgery
+python -m traineear.endovis $DATA                             # why the threshold methods fail
+traineear train-endovis $DATA --test $TEST $GT --steps 3200 --out models/endovis15-loso
+traineear eval --endovis15 $DATA --endovis15-test $TEST $GT --learned models/endovis15-loso --out results/endovis15
+python -m traineear.learned $DATA models/endovis15-loso --test $TEST $GT   # training fit against unseen surgery
 ```
 
-Training takes about 7 minutes per model on an Apple M3 Pro (measured on the
-first fold). Run 1 used `--epochs 60 --scale 1.0` and a fixed threshold of
-0.3; it predates the calibrated threshold, so the current command does not
-reproduce it exactly.
+Leave out `--test` and `--endovis15-test` to use the training set alone, as
+run 2 did. Training takes 10 to 14 minutes per model on an Apple M3 Pro.
+Run 1 used `--epochs 60 --scale 1.0` and a fixed threshold of 0.3; it predates
+the calibrated threshold, so the current command does not reproduce it exactly.
 
 The dataset ships without a licence statement, so none of its images and no
 trained weights are in this repository. Reference: Bodenstedt et al.,
@@ -251,9 +301,10 @@ Full tables are in [results/synthetic/results.md](results/synthetic/results.md).
 
 ## Not done yet
 
-* More training surgeries for the learned detector. With three per fold it
-  does not generalise to a fourth; the dataset's test set and other public
-  instrument datasets are the obvious additions.
+* Training data from other sources for the learned detector. Going from
+  three to five training surgeries of this dataset did not improve where it
+  looks in an unseen surgery; other public instrument datasets, with more
+  varied instruments and views, are the obvious additions.
 * Several seeds per configuration, to measure run-to-run spread.
 * Kalman noise parameters fitted from data. The defaults are starting values.
 * Errors in millimetres. That needs camera calibration and a second view;

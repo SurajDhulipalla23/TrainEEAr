@@ -8,7 +8,7 @@ from pathlib import Path
 import cv2
 
 from . import synthetic
-from .endovis import load_endovis15_rigid
+from .endovis import find_recordings
 from .evaluate import evaluate
 from .report import to_markdown, write_report
 from .session import discover_sessions, find_video, read_camera, read_video, write_session
@@ -82,8 +82,9 @@ def _cmd_label(args: argparse.Namespace) -> int:
 def _cmd_eval(args: argparse.Namespace) -> int:
     if args.synthetic:
         sessions = [synthetic.session(c) for c in synthetic.default_suite(args.frames, args.seed)]
-    elif args.endovis15:
-        sessions = load_endovis15_rigid(args.endovis15)
+    elif args.endovis15 or args.endovis15_test:
+        recordings = find_recordings(args.endovis15, args.endovis15_test)
+        sessions = [r.session() for r in recordings]
     else:
         sessions = discover_sessions(args.data)
         if not sessions:
@@ -92,14 +93,14 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     methods = list(args.methods or METHODS)
     checkpoint_for = None
     if args.learned:
-        if not args.endovis15:
-            print("--learned needs --endovis15: its checkpoints are per held-out surgery")
+        if not (args.endovis15 or args.endovis15_test):
+            print("--learned needs EndoVis'15 data: its checkpoints are per held-out surgery")
             return 1
         from .learned import held_out_checkpoint
 
         if args.methods is None:
             methods += LEARNED_METHODS
-        checkpoint_for = lambda s: held_out_checkpoint(args.learned, s.name.removeprefix("endovis15-"))
+        checkpoint_for = lambda s: held_out_checkpoint(args.learned, s.meta["surgery"])
     elif any(m in LEARNED_METHODS for m in methods):
         print("learned methods need --learned DIR with the trained checkpoints")
         return 1
@@ -113,8 +114,9 @@ def _cmd_eval(args: argparse.Namespace) -> int:
 def _cmd_train_endovis(args: argparse.Namespace) -> int:
     from .learned import TrainConfig, train_leave_one_surgery_out
 
-    cfg = TrainConfig(epochs=args.epochs, seed=args.seed, input_scale=args.scale)
-    summary = train_leave_one_surgery_out(args.root, args.out, cfg, device=args.device)
+    cfg = TrainConfig(epochs=args.epochs, steps=args.steps, seed=args.seed, input_scale=args.scale)
+    recordings = find_recordings(args.root, args.test)
+    summary = train_leave_one_surgery_out(recordings, args.out, cfg, device=args.device)
     for name, fold in summary["folds"].items():
         print(f"{name}: trained on {', '.join(fold['trained_on'])} in {fold['seconds']:.0f} s")
     print(f"checkpoints written to {args.out}/")
@@ -156,6 +158,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="use the EndoVis'15 rigid tracking data: the extracted Training directory",
     )
     p.add_argument(
+        "--endovis15-test",
+        nargs=2,
+        metavar=("FRAMES", "GT"),
+        help="also use the EndoVis'15 test set: its Testing directory and its ground-truth directory",
+    )
+    p.add_argument(
         "--learned",
         metavar="DIR",
         help="also score the learned detector, using the leave-one-surgery-out "
@@ -174,7 +182,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("root", help="the extracted Training directory")
     p.add_argument("--out", default="models/endovis15-loso")
+    p.add_argument(
+        "--test",
+        nargs=2,
+        metavar=("FRAMES", "GT"),
+        help="also train on the test set: its Testing directory and its ground-truth directory",
+    )
     p.add_argument("--epochs", type=int, default=200)
+    p.add_argument(
+        "--steps", type=int, help="train for about this many gradient steps instead of --epochs"
+    )
     p.add_argument("--scale", type=float, default=0.5, help="resize factor applied to frames")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", help="torch device (default: mps, cuda or cpu, whichever exists)")

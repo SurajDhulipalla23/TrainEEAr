@@ -10,9 +10,12 @@ instrument with a visible shaft::
 The annotated point is where the instrument axis crosses the border between
 shaft and manipulator, i.e. the end of the shaft, not the tip of the jaws.
 
-Download ``Tracking_Rigid_Training.zip`` from the EndoVis'15 instrument
-sub-challenge data page and pass the extracted ``Training`` directory. The
-data ships without a licence statement, so it is not redistributed here.
+The training set (``Tracking_Rigid_Training.zip``) has four surgeries with
+reference masks. The test set (``Tracking_Rigid_Testing_Revision.zip`` and
+``Tracking_Rigid_Testing_GT.zip``) continues those four and adds two more,
+with point annotations only. Both come from the EndoVis'15 instrument
+sub-challenge data page. The data ships without a licence statement, so it is
+not redistributed here.
 
 Reference: Bodenstedt et al., "Comparative evaluation of instrument
 segmentation and tracking methods in minimally invasive surgery", 2018.
@@ -22,6 +25,7 @@ from __future__ import annotations
 
 import csv
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 from .session import Label, Session, read_image_sequence
@@ -55,49 +59,129 @@ def read_annotations(csv_path: Path | str) -> list[tuple[int, list[tuple[float, 
     return rows
 
 
-def _read_labels(csv_path: Path, position: dict[int, int]) -> dict[int, Label]:
-    """Labels keyed by position in the frame sequence.
+@dataclass(frozen=True)
+class Recording:
+    """One continuous image sequence of one surgery, with its annotations."""
 
-    A row with no instrument carries no usable target and is left unlabelled,
-    so that frame is not scored.
-    """
-    labels: dict[int, Label] = {}
-    for number, centres in read_annotations(csv_path):
-        if not centres:
-            continue
-        index = position[number]
-        (x, y), others = centres[0], tuple(centres[1:])
-        labels[index] = Label(index, True, x, y, others=others)
-    return labels
+    name: str  # session name, unique across recordings
+    surgery: str  # e.g. "OP1"; recordings of one surgery must never be split across train and test
+    frames: tuple[Path, ...]  # image files in temporal order
+    csv_path: Path
+    masks_dir: Path | None = None  # reference masks, where the data has them
+
+    def annotations(self) -> list[tuple[int, Path, list[tuple[float, float]]]]:
+        """(position in the sequence, image file, shaft-end points) per annotated frame.
+
+        The annotation file may also cover frames of another recording of the
+        same surgery; only rows for this recording's frames are returned.
+        """
+        position = {_frame_number(path.name): i for i, path in enumerate(self.frames)}
+        rows = []
+        for number, points in read_annotations(self.csv_path):
+            if number in position:
+                rows.append((position[number], self.frames[position[number]], points))
+        return sorted(rows, key=lambda row: row[0])
+
+    def mask_path(self, image: Path) -> Path | None:
+        if self.masks_dir is None:
+            return None
+        return self.masks_dir / image.name.replace("_raw.png", "_class.png")
+
+    def session(self) -> Session:
+        labels = {}
+        for index, _, points in self.annotations():
+            if not points:
+                continue  # no shaft visible: no usable target, so the frame is not scored
+            (x, y), others = points[0], tuple(points[1:])
+            labels[index] = Label(index, True, x, y, others=others)
+        frames = self.frames
+        return Session(
+            name=self.name,
+            frames=lambda: read_image_sequence(frames, FPS),
+            labels=labels,
+            meta={
+                "dataset": "EndoVis'15 rigid instrument tracking",
+                "surgery": self.surgery,
+                "target": "end of shaft (shaft/manipulator border on the instrument axis)",
+                "fps": FPS,
+            },
+        )
 
 
-def load_surgery(directory: Path | str) -> Session:
-    """One surgery directory (``OP1`` ...) as a :class:`Session`."""
+def _sorted_frames(directory: Path) -> tuple[Path, ...]:
+    return tuple(sorted(directory.glob("img_*_raw.png"), key=lambda p: _frame_number(p.name)))
+
+
+def training_recording(directory: Path | str) -> Recording:
+    """A surgery directory of the training set: ``Raw/``, ``Masks/`` and a CSV."""
     directory = Path(directory)
-    frames = sorted((directory / "Raw").glob("img_*_raw.png"), key=lambda p: _frame_number(p.name))
+    frames = _sorted_frames(directory / "Raw")
     if not frames:
         raise FileNotFoundError(f"no Raw/img_*_raw.png frames in {directory}")
-    position = {_frame_number(p.name): i for i, p in enumerate(frames)}
-    csv_path = directory / f"Instruments_{directory.name}.csv"
-    return Session(
+    masks = directory / "Masks"
+    return Recording(
         name=f"endovis15-{directory.name}",
-        frames=lambda: read_image_sequence(frames, FPS),
-        labels=_read_labels(csv_path, position),
-        meta={
-            "dataset": "EndoVis'15 rigid instrument tracking, training set",
-            "target": "end of shaft (shaft/manipulator border on the instrument axis)",
-            "fps": FPS,
-        },
+        surgery=directory.name,
+        frames=frames,
+        csv_path=directory / f"Instruments_{directory.name}.csv",
+        masks_dir=masks if masks.is_dir() else None,
     )
 
 
-def load_endovis15_rigid(root: Path | str) -> list[Session]:
+def training_recordings(root: Path | str) -> list[Recording]:
     """Every surgery under the extracted ``Training`` directory."""
     root = Path(root)
     surgeries = sorted(d for d in root.iterdir() if d.is_dir() and (d / "Raw").is_dir())
     if not surgeries:
         raise FileNotFoundError(f"no surgery directories with Raw/ frames under {root}")
-    return [load_surgery(d) for d in surgeries]
+    return [training_recording(d) for d in surgeries]
+
+
+def testing_recordings(testing_root: Path | str, gt_root: Path | str) -> list[Recording]:
+    """The test set: ``Testing/<OP>/img_*_raw.png`` with ``<OP>.csv`` ground truth.
+
+    For the four training surgeries these are the seconds that follow the
+    training sequence; the other surgeries appear only here. The test set has
+    point annotations but no reference masks.
+    """
+    testing_root, gt_root = Path(testing_root), Path(gt_root)
+    recordings = []
+    for directory in sorted(d for d in testing_root.iterdir() if d.is_dir()):
+        frames = _sorted_frames(directory)
+        csv_path = gt_root / f"{directory.name}.csv"
+        if not frames or not csv_path.exists():
+            raise FileNotFoundError(f"missing frames or {csv_path.name} for {directory}")
+        recordings.append(
+            Recording(f"endovis15-{directory.name}-test", directory.name, frames, csv_path)
+        )
+    if not recordings:
+        raise FileNotFoundError(f"no surgery directories under {testing_root}")
+    return recordings
+
+
+def find_recordings(
+    training_root: Path | str | None = None,
+    testing: tuple[Path | str, Path | str] | None = None,
+) -> list[Recording]:
+    """Recordings of the training set, the test set (frames dir, GT dir), or both."""
+    recordings: list[Recording] = []
+    if training_root is not None:
+        recordings += training_recordings(training_root)
+    if testing is not None:
+        recordings += testing_recordings(*testing)
+    if not recordings:
+        raise ValueError("give the training directory, the test directories, or both")
+    return recordings
+
+
+def load_surgery(directory: Path | str) -> Session:
+    """One training-set surgery directory (``OP1`` ...) as a :class:`Session`."""
+    return training_recording(directory).session()
+
+
+def load_endovis15_rigid(root: Path | str) -> list[Session]:
+    """Every surgery under the extracted ``Training`` directory."""
+    return [r.session() for r in training_recordings(root)]
 
 
 def threshold_diagnostics(directory: Path | str, v_max: int = 50) -> dict:
