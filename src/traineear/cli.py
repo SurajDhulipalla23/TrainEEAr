@@ -1,0 +1,139 @@
+"""Command line: ``traineear track | synth | label | eval``."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import cv2
+
+from . import synthetic
+from .evaluate import evaluate
+from .report import to_markdown, write_report
+from .session import discover_sessions, find_video, read_camera, read_video, write_session
+from .track import DEFAULT_METHOD, METHODS, build_tracker
+
+
+def _cmd_track(args: argparse.Namespace) -> int:
+    """Live or file tracking with an overlay (replaces the original scripts)."""
+    source = args.source
+    frames = read_camera(int(source)) if source.isdigit() else read_video(source)
+    tracker = build_tracker(args.method, include_gold=args.gold)
+
+    writer = None
+    trail: list[tuple[int, int]] = []
+    prev_t = None
+    try:
+        for frame in frames:
+            dt = 0.0 if prev_t is None else frame.t - prev_t
+            prev_t = frame.t
+            tip = tracker.step(frame.image, dt)
+            view = frame.image
+            if tip is not None:
+                x, y = int(round(tip[0])), int(round(tip[1]))
+                cv2.circle(view, (x, y), 5, (0, 255, 0), -1)
+                cv2.line(view, (x - 30, y), (x + 30, y), (0, 0, 255), 2)
+                if args.trail:
+                    trail.append((x, y))
+            for a, b in zip(trail, trail[1:]):
+                cv2.line(view, a, b, (255, 0, 0), 2)
+
+            if args.save:
+                if writer is None:
+                    h, w = view.shape[:2]
+                    writer = cv2.VideoWriter(args.save, cv2.VideoWriter_fourcc(*"mp4v"), args.fps, (w, h))
+                writer.write(view)
+            if not args.no_display:
+                cv2.imshow("TrainEEAr tool tracker", view)
+                if cv2.waitKey(1) & 0xFF == ord("q"):
+                    break
+    finally:
+        if writer is not None:
+            writer.release()
+        if not args.no_display:
+            cv2.destroyAllWindows()
+    return 0
+
+
+def _cmd_synth(args: argparse.Namespace) -> int:
+    out = Path(args.out)
+    for cfg in synthetic.default_suite(n_frames=args.frames, seed=args.seed):
+        write_session(
+            out / cfg.name,
+            synthetic.frames(cfg),
+            synthetic.labels(cfg).values(),
+            cfg.fps,
+            {"synthetic": True, "description": cfg.description, "seed": cfg.seed},
+        )
+        print(f"wrote {out / cfg.name}")
+    return 0
+
+
+def _cmd_label(args: argparse.Namespace) -> int:
+    from .label import run_labeller
+
+    target = Path(args.session)
+    video = find_video(target) if target.is_dir() else target
+    run_labeller(video, video.parent / "labels.csv", step=args.every)
+    return 0
+
+
+def _cmd_eval(args: argparse.Namespace) -> int:
+    if args.synthetic:
+        sessions = [synthetic.session(c) for c in synthetic.default_suite(args.frames, args.seed)]
+    else:
+        sessions = discover_sessions(args.data)
+        if not sessions:
+            print(f"no sessions with labels.csv under {args.data}")
+            return 1
+    result = evaluate(sessions, args.methods, tolerance_px=args.tolerance)
+    out = write_report(result, args.out)
+    print(to_markdown(result))
+    print(f"report written to {out}/")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="traineear", description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("track", help="track the tooltip in a camera feed or video file")
+    p.add_argument("source", nargs="?", default="0", help="camera index or video path (default: 0)")
+    p.add_argument("--method", choices=METHODS, default=DEFAULT_METHOD)
+    p.add_argument("--trail", action="store_true", help="draw the path of the tip")
+    p.add_argument("--gold", action="store_true", help="also segment gold (topmost methods only)")
+    p.add_argument("--save", metavar="PATH", help="write the annotated video to PATH")
+    p.add_argument("--fps", type=float, default=30.0, help="frame rate of the saved video")
+    p.add_argument("--no-display", action="store_true", help="do not open a window")
+    p.set_defaults(func=_cmd_track)
+
+    p = sub.add_parser("synth", help="write the synthetic benchmark sessions to disk")
+    p.add_argument("--out", default="data/synthetic")
+    p.add_argument("--frames", type=int, default=300)
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(func=_cmd_synth)
+
+    p = sub.add_parser("label", help="label tooltip ground truth for a recording")
+    p.add_argument("session", help="session directory or video file")
+    p.add_argument("--every", type=int, default=5, help="step between labelled frames")
+    p.set_defaults(func=_cmd_label)
+
+    p = sub.add_parser("eval", help="evaluate tracking methods against ground truth")
+    p.add_argument("data", nargs="?", default="data", help="directory of labelled sessions")
+    p.add_argument("--synthetic", action="store_true", help="use the built-in synthetic suite instead")
+    p.add_argument("--methods", nargs="+", choices=METHODS, default=list(METHODS))
+    p.add_argument("--tolerance", type=float, default=10.0, help="accuracy tolerance in px")
+    p.add_argument("--out", default="results")
+    p.add_argument("--frames", type=int, default=300, help="frames per synthetic session")
+    p.add_argument("--seed", type=int, default=0, help="seed of the synthetic suite")
+    p.set_defaults(func=_cmd_eval)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
