@@ -29,7 +29,9 @@ class Record:
     def error_vec(self) -> np.ndarray | None:
         if self.pred is None or not self.label.visible:
             return None
-        return np.array([self.pred[0] - self.label.x, self.pred[1] - self.label.y])
+        offsets = np.asarray(self.pred, dtype=float) - np.asarray(self.label.targets, dtype=float)
+        # With several targets in the frame, score against the nearest one.
+        return offsets[np.argmin((offsets**2).sum(axis=1))]
 
     @property
     def error(self) -> float | None:
