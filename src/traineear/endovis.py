@@ -37,13 +37,12 @@ def _frame_number(name: str) -> int:
     return int(match.group(1))
 
 
-def _read_labels(csv_path: Path, position: dict[int, int]) -> dict[int, Label]:
-    """Labels keyed by position in the frame sequence.
+def read_annotations(csv_path: Path | str) -> list[tuple[int, list[tuple[float, float]]]]:
+    """Rows of an ``Instruments_<OP>.csv`` as (frame number, shaft-end points).
 
-    A row with no instrument (no shaft visible) carries no usable target and
-    is left unlabelled, so that frame is not scored.
+    A row with no instrument (no shaft visible) has an empty list of points.
     """
-    labels: dict[int, Label] = {}
+    rows = []
     with open(csv_path, newline="") as f:
         for row in csv.reader(f):
             if not row:
@@ -52,11 +51,23 @@ def _read_labels(csv_path: Path, position: dict[int, int]) -> dict[int, Label]:
             if len(values) % 4:
                 raise ValueError(f"{csv_path}: malformed row for {row[0]}")
             centres = [(values[i], values[i + 1]) for i in range(0, len(values), 4)]
-            if not centres:
-                continue
-            index = position[_frame_number(row[0])]
-            (x, y), others = centres[0], tuple(centres[1:])
-            labels[index] = Label(index, True, x, y, others=others)
+            rows.append((_frame_number(row[0]), centres))
+    return rows
+
+
+def _read_labels(csv_path: Path, position: dict[int, int]) -> dict[int, Label]:
+    """Labels keyed by position in the frame sequence.
+
+    A row with no instrument carries no usable target and is left unlabelled,
+    so that frame is not scored.
+    """
+    labels: dict[int, Label] = {}
+    for number, centres in read_annotations(csv_path):
+        if not centres:
+            continue
+        index = position[number]
+        (x, y), others = centres[0], tuple(centres[1:])
+        labels[index] = Label(index, True, x, y, others=others)
     return labels
 
 

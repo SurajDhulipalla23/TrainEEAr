@@ -12,14 +12,14 @@ from .endovis import load_endovis15_rigid
 from .evaluate import evaluate
 from .report import to_markdown, write_report
 from .session import discover_sessions, find_video, read_camera, read_video, write_session
-from .track import DEFAULT_METHOD, METHODS, build_tracker
+from .track import DEFAULT_METHOD, LEARNED_METHODS, METHODS, build_tracker
 
 
 def _cmd_track(args: argparse.Namespace) -> int:
     """Live or file tracking with an overlay (replaces the original scripts)."""
     source = args.source
     frames = read_camera(int(source)) if source.isdigit() else read_video(source)
-    tracker = build_tracker(args.method, include_gold=args.gold)
+    tracker = build_tracker(args.method, include_gold=args.gold, checkpoint=args.checkpoint)
 
     writer = None
     trail: list[tuple[int, int]] = []
@@ -89,10 +89,35 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         if not sessions:
             print(f"no sessions with labels.csv under {args.data}")
             return 1
-    result = evaluate(sessions, args.methods, tolerance_px=args.tolerance)
+    methods = list(args.methods or METHODS)
+    checkpoint_for = None
+    if args.learned:
+        if not args.endovis15:
+            print("--learned needs --endovis15: its checkpoints are per held-out surgery")
+            return 1
+        from .learned import held_out_checkpoint
+
+        if args.methods is None:
+            methods += LEARNED_METHODS
+        checkpoint_for = lambda s: held_out_checkpoint(args.learned, s.name.removeprefix("endovis15-"))
+    elif any(m in LEARNED_METHODS for m in methods):
+        print("learned methods need --learned DIR with the trained checkpoints")
+        return 1
+    result = evaluate(sessions, methods, tolerance_px=args.tolerance, checkpoint_for=checkpoint_for)
     out = write_report(result, args.out)
     print(to_markdown(result))
     print(f"report written to {out}/")
+    return 0
+
+
+def _cmd_train_endovis(args: argparse.Namespace) -> int:
+    from .learned import TrainConfig, train_leave_one_surgery_out
+
+    cfg = TrainConfig(epochs=args.epochs, seed=args.seed, input_scale=args.scale)
+    summary = train_leave_one_surgery_out(args.root, args.out, cfg, device=args.device)
+    for name, fold in summary["folds"].items():
+        print(f"{name}: trained on {', '.join(fold['trained_on'])} in {fold['seconds']:.0f} s")
+    print(f"checkpoints written to {args.out}/")
     return 0
 
 
@@ -102,7 +127,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("track", help="track the tooltip in a camera feed or video file")
     p.add_argument("source", nargs="?", default="0", help="camera index or video path (default: 0)")
-    p.add_argument("--method", choices=METHODS, default=DEFAULT_METHOD)
+    p.add_argument("--method", choices=METHODS + LEARNED_METHODS, default=DEFAULT_METHOD)
+    p.add_argument("--checkpoint", metavar="PATH", help="trained model for the learned methods")
     p.add_argument("--trail", action="store_true", help="draw the path of the tip")
     p.add_argument("--gold", action="store_true", help="also segment gold (topmost methods only)")
     p.add_argument("--save", metavar="PATH", help="write the annotated video to PATH")
@@ -129,12 +155,30 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="DIR",
         help="use the EndoVis'15 rigid tracking data: the extracted Training directory",
     )
-    p.add_argument("--methods", nargs="+", choices=METHODS, default=list(METHODS))
+    p.add_argument(
+        "--learned",
+        metavar="DIR",
+        help="also score the learned detector, using the leave-one-surgery-out "
+        "checkpoints in DIR (from `traineear train-endovis`)",
+    )
+    p.add_argument("--methods", nargs="+", choices=METHODS + LEARNED_METHODS)
     p.add_argument("--tolerance", type=float, default=10.0, help="accuracy tolerance in px")
     p.add_argument("--out", default="results")
     p.add_argument("--frames", type=int, default=300, help="frames per synthetic session")
     p.add_argument("--seed", type=int, default=0, help="seed of the synthetic suite")
     p.set_defaults(func=_cmd_eval)
+
+    p = sub.add_parser(
+        "train-endovis",
+        help="train the learned detector on EndoVis'15, one model per held-out surgery",
+    )
+    p.add_argument("root", help="the extracted Training directory")
+    p.add_argument("--out", default="models/endovis15-loso")
+    p.add_argument("--epochs", type=int, default=200)
+    p.add_argument("--scale", type=float, default=0.5, help="resize factor applied to frames")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--device", help="torch device (default: mps, cuda or cpu, whichever exists)")
+    p.set_defaults(func=_cmd_train_endovis)
     return parser
 
 

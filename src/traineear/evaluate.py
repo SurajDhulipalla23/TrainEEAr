@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
 
 from .metrics import Record, summarize
 from .session import Session
-from .track import METHODS, build_tracker
+from .track import LEARNED_METHODS, METHODS, build_tracker
 
 GROUPS = ("recorded", "synthetic")
 
@@ -51,6 +53,7 @@ def evaluate(
     sessions: list[Session],
     methods: list[str] | None = None,
     tolerance_px: float = 10.0,
+    checkpoint_for: Callable[[Session], Path] | None = None,
 ) -> Evaluation:
     """Run each method over each session, scoring the labelled frames.
 
@@ -58,6 +61,10 @@ def evaluate(
     only frames with a label produce a record. Latency covers the detector and
     filter, not video decoding, and is measured with the methods running one
     after another on the same frame.
+
+    Learned methods need ``checkpoint_for``, which returns the checkpoint to
+    use for a session. For a fair result it must return a model that was not
+    trained on that session's recording.
     """
     methods = list(methods or METHODS)
     names = [s.name for s in sessions]
@@ -66,7 +73,12 @@ def evaluate(
 
     result = Evaluation(methods, sessions, tolerance_px, {m: [] for m in methods})
     for sess in sessions:
-        trackers = [build_tracker(m) for m in methods]
+        trackers = [
+            build_tracker(m, checkpoint=checkpoint_for(sess))
+            if m in LEARNED_METHODS and checkpoint_for is not None
+            else build_tracker(m)
+            for m in methods
+        ]
         prev_t: float | None = None
         for frame in sess.frames():
             dt = 0.0 if prev_t is None else frame.t - prev_t
