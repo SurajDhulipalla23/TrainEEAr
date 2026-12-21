@@ -1,0 +1,107 @@
+{
+  "tolerance_px": 10.0,
+  "folds": {
+    "OP1": {
+      "threshold": 0.6440855115652087,
+      "train": {
+        "frames": 296,
+        "reported": 0.9493243243243243,
+        "median_peak": 0.8899120390415192,
+        "located": 0.9594594594594594,
+        "median_error": 3.5805822577986843
+      },
+      "held_out": {
+        "frames": 60,
+        "reported": 0.48333333333333334,
+        "median_peak": 0.613797515630722,
+        "located": 0.55,
+        "median_error": 9.344248155100484
+      }
+    },
+    "OP2": {
+      "threshold": 0.6528893858194353,
+      "train": {
+        "frames": 296,
+        "reported": 0.9493243243243243,
+        "median_peak": 0.9091199934482574,
+        "located": 0.9391891891891891,
+        "median_error": 3.8754537629337515
+      },
+      "held_out": {
+        "frames": 60,
+        "reported": 0.15,
+        "median_peak": 0.40859679877758026,
+        "located": 0.38333333333333336,
+        "median_error": 18.681883662754643
+      }
+    },
+    "OP3": {
+      "threshold": 0.6894298821687699,
+      "train": {
+        "frames": 298,
+        "reported": 0.9496644295302014,
+        "median_peak": 0.9047935903072357,
+        "located": 0.9261744966442953,
+        "median_error": 3.04672348034446
+      },
+      "held_out": {
+        "frames": 58,
+        "reported": 0.5,
+        "median_peak": 0.6943098604679108,
+        "located": 0.3448275862068966,
+        "median_error": 13.305855354063077
+      }
+    },
+    "OP4": {
+      "threshold": 0.6035125404596329,
+      "train": {
+        "frames": 296,
+        "reported": 0.9493243243243243,
+        "median_peak": 0.8970821797847748,
+        "located": 0.9324324324324325,
+        "median_error": 3.090722900206772
+      },
+      "held_out": {
+        "frames": 60,
+        "reported": 0.5833333333333334,
+        "median_peak": 0.647572249174118,
+        "located": 0.4166666666666667,
+        "median_error": 11.264210176415714
+      }
+    },
+    "OP5": {
+      "threshold": 0.615668296813965,
+      "train": {
+        "frames": 297,
+        "reported": 0.9494949494949495,
+        "median_peak": 0.8845586180686951,
+        "located": 0.9259259259259259,
+        "median_error": 3.442510434257205
+      },
+      "held_out": {
+        "frames": 59,
+        "reported": 0.0847457627118644,
+        "median_peak": 0.37147724628448486,
+        "located": 0.4067796610169492,
+        "median_error": 12.457570369620557
+      }
+    },
+    "OP6": {
+      "threshold": 0.6687356829643253,
+      "train": {
+        "frames": 297,
+        "reported": 0.9494949494949495,
+        "median_peak": 0.9069861769676208,
+        "located": 0.9326599326599326,
+        "median_error": 3.2574558458476828
+      },
+      "held_out": {
+        "frames": 59,
+        "reported": 0.0,
+        "median_peak": 0.05255266651511192,
+        "located": 0.03389830508474576,
+        "median_error": 169.35319564186148
+      }
+    }
+  }
+}

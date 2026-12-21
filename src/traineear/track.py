@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Callable
 
 import numpy as np
@@ -40,15 +41,27 @@ _METHODS: dict[str, tuple[Callable[[], Detector], Callable[[], Filter]]] = {
 }
 
 METHODS: tuple[str, ...] = tuple(_METHODS)
+# Methods that need a trained checkpoint (and the optional torch dependency).
+LEARNED_METHODS: tuple[str, ...] = ("learned", "learned+kf")
 DEFAULT_METHOD = "shaft+kf"
 
 
-def build_tracker(name: str, *, include_gold: bool = False) -> Tracker:
-    """Build a fresh tracker by method name (see :data:`METHODS`)."""
+def build_tracker(
+    name: str, *, include_gold: bool = False, checkpoint: Path | str | None = None
+) -> Tracker:
+    """Build a fresh tracker by method name (see :data:`METHODS`, :data:`LEARNED_METHODS`)."""
+    if name in LEARNED_METHODS:
+        if checkpoint is None:
+            raise ValueError(f"method {name!r} needs a trained checkpoint")
+        from .learned import LearnedDetector  # imports torch
+
+        filt = ConstantVelocityKalman() if name.endswith("+kf") else NoFilter()
+        return Tracker(name, LearnedDetector(checkpoint), filt)
     try:
         make_detector, make_filter = _METHODS[name]
     except KeyError:
-        raise ValueError(f"unknown method {name!r}; choose from {', '.join(METHODS)}") from None
+        choices = ", ".join(METHODS + LEARNED_METHODS)
+        raise ValueError(f"unknown method {name!r}; choose from {choices}") from None
     detector = make_detector()
     if include_gold:
         if not isinstance(detector, TopmostDetector):
