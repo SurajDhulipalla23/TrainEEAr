@@ -29,7 +29,7 @@ import torch.nn.functional as F
 import torchvision
 from torch import nn
 
-from .endovis import read_annotations
+from .endovis import Recording, training_recordings
 
 Point = tuple[float, float]
 
@@ -39,11 +39,15 @@ _OFFSET = (STRIDE - 1) / 2
 _MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 _STD = np.array([0.229, 0.224, 0.225], np.float32)
 _SHAFT, _MANIPULATOR = 160, 70  # grey levels in the EndoVis class masks
+IGNORE = -100  # segmentation label for pixels of frames that have no mask
 
 
 @dataclass(frozen=True)
 class TrainConfig:
     epochs: int = 200
+    # If set, overrides ``epochs`` with however many epochs give about this
+    # many gradient steps, so runs on different amounts of data are comparable.
+    steps: int | None = None
     batch_size: int = 8
     input_scale: float = 0.5  # images are resized by this factor before the network
     lr: float = 1e-3  # decoder and heads
@@ -64,28 +68,44 @@ class TrainConfig:
 @dataclass(frozen=True)
 class Sample:
     image: np.ndarray  # BGR uint8
-    classes: np.ndarray  # 0 background, 1 shaft, 2 manipulator
+    # 0 background, 1 shaft, 2 manipulator; None where a frame has point
+    # annotations but no reference mask (the EndoVis'15 test sequences).
+    classes: np.ndarray | None
     points: tuple[Point, ...]
 
 
-def load_samples(surgery_dir: Path | str) -> list[Sample]:
-    """The annotated frames of one EndoVis'15 surgery directory."""
-    surgery_dir = Path(surgery_dir)
+def load_samples(recording: Recording) -> list[Sample]:
+    """The annotated frames of one recording, with masks where the data has them."""
     samples = []
-    for number, points in read_annotations(surgery_dir / f"Instruments_{surgery_dir.name}.csv"):
-        image = cv2.imread(str(surgery_dir / "Raw" / f"img_{number:02d}_raw.png"), cv2.IMREAD_COLOR)
-        mask = cv2.imread(
-            str(surgery_dir / "Masks" / f"img_{number:02d}_class.png"), cv2.IMREAD_GRAYSCALE
-        )
+    for _, image_path, points in recording.annotations():
+        mask_path = recording.mask_path(image_path)
+        mask = None if mask_path is None else cv2.imread(str(mask_path), cv2.IMREAD_GRAYSCALE)
         if mask is None and not points:
-            continue  # a row with no visible shaft and no reference mask: nothing to learn from
-        if image is None or mask is None:
-            raise FileNotFoundError(f"missing image or mask for frame {number} in {surgery_dir}")
-        classes = np.zeros(mask.shape, np.uint8)
-        classes[mask == _SHAFT] = 1
-        classes[mask == _MANIPULATOR] = 2
+            continue  # no visible shaft and no reference mask: nothing to learn from
+        image = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
+        if image is None or (mask_path is not None and mask is None):
+            raise FileNotFoundError(f"missing image or mask for {image_path}")
+        classes = None
+        if mask is not None:
+            classes = np.zeros(mask.shape, np.uint8)
+            classes[mask == _SHAFT] = 1
+            classes[mask == _MANIPULATOR] = 2
         samples.append(Sample(image, classes, tuple(points)))
     return samples
+
+
+def samples_by_surgery(source) -> dict[str, list[Sample]]:
+    """Annotated frames grouped by surgery.
+
+    ``source`` is a list of recordings, or the path of the extracted training
+    set. Every recording of a surgery lands in the same group, so holding a
+    surgery out removes all of its frames.
+    """
+    recordings = source if isinstance(source, list) else training_recordings(source)
+    groups: dict[str, list[Sample]] = {}
+    for recording in recordings:
+        groups.setdefault(recording.surgery, []).extend(load_samples(recording))
+    return dict(sorted(groups.items()))
 
 
 def _scale_point(x: float, y: float, scale: float) -> Point:
@@ -96,11 +116,14 @@ def _scale_point(x: float, y: float, scale: float) -> Point:
 def resize_sample(sample: Sample, scale: float) -> Sample:
     if scale == 1.0:
         return sample
-    h, w = sample.classes.shape
+    h, w = sample.image.shape[:2]
     size = (round(w * scale), round(h * scale))
+    classes = sample.classes
+    if classes is not None:
+        classes = cv2.resize(classes, size, interpolation=cv2.INTER_NEAREST)
     return Sample(
         cv2.resize(sample.image, size, interpolation=cv2.INTER_AREA),
-        cv2.resize(sample.classes, size, interpolation=cv2.INTER_NEAREST),
+        classes,
         tuple(_scale_point(x, y, scale) for x, y in sample.points),
     )
 
@@ -109,16 +132,19 @@ def augment(sample: Sample, rng: np.random.Generator) -> Sample:
     """Random flip, rotation, scale, shift and colour change, applied consistently."""
     image, classes = sample.image, sample.classes
     points = np.array(sample.points, dtype=np.float64).reshape(-1, 2)
-    h, w = classes.shape
+    h, w = image.shape[:2]
 
     if rng.random() < 0.5:
-        image, classes = image[:, ::-1], classes[:, ::-1]
+        image = image[:, ::-1]
+        if classes is not None:
+            classes = classes[:, ::-1]
         points[:, 0] = w - 1 - points[:, 0]
 
     M = cv2.getRotationMatrix2D((w / 2, h / 2), rng.uniform(-30, 30), rng.uniform(0.8, 1.25))
     M[:, 2] += rng.uniform(-0.1, 0.1, 2) * (w, h)
     image = cv2.warpAffine(np.ascontiguousarray(image), M, (w, h), flags=cv2.INTER_LINEAR)
-    classes = cv2.warpAffine(np.ascontiguousarray(classes), M, (w, h), flags=cv2.INTER_NEAREST)
+    if classes is not None:
+        classes = cv2.warpAffine(np.ascontiguousarray(classes), M, (w, h), flags=cv2.INTER_NEAREST)
     points = points @ M[:, :2].T + M[:, 2]
     inside = (points[:, 0] >= 0) & (points[:, 0] < w) & (points[:, 1] >= 0) & (points[:, 1] < h)
     points = points[inside]
@@ -156,15 +182,23 @@ def render_heatmap(points, out_shape: tuple[int, int], sigma: float) -> np.ndarr
 def make_batch(samples: list[Sample], sigma: float):
     """Stack samples into (images, heatmap targets, segmentation targets)."""
     images = torch.stack([to_tensor(s.image) for s in samples])
-    h, w = samples[0].classes.shape
+    h, w = samples[0].image.shape[:2]
     out_shape = (h // STRIDE, w // STRIDE)
     heat = torch.from_numpy(
         np.stack([render_heatmap(s.points, out_shape, sigma) for s in samples])
     ).unsqueeze(1)
-    # Sample the class mask at the centre of each output pixel.
+    # Sample the class mask at the centre of each output pixel. Frames without
+    # a mask get the ignore label, so they train the heatmap only.
     seg = torch.from_numpy(
-        np.stack([s.classes[STRIDE // 2 :: STRIDE, STRIDE // 2 :: STRIDE] for s in samples])
-    ).long()
+        np.stack(
+            [
+                np.full(out_shape, IGNORE, np.int64)
+                if s.classes is None
+                else s.classes[STRIDE // 2 :: STRIDE, STRIDE // 2 :: STRIDE].astype(np.int64)
+                for s in samples
+            ]
+        )
+    )
     return images, heat, seg
 
 
@@ -216,7 +250,11 @@ class ShaftEndNet(nn.Module):
 
 def loss_fn(heat, seg_logits, heat_target, seg_target, seg_weight: float):
     heat_loss = ((heat - heat_target) ** 2).sum(dim=(1, 2, 3)).mean()
-    seg_loss = F.cross_entropy(seg_logits, seg_target)
+    labelled = seg_target != IGNORE
+    if labelled.any():
+        seg_loss = F.cross_entropy(seg_logits, seg_target, ignore_index=IGNORE)
+    else:  # a batch made only of frames without masks
+        seg_loss = seg_logits.sum() * 0.0
     return heat_loss + seg_weight * seg_loss, heat_loss.detach(), seg_loss.detach()
 
 
@@ -245,7 +283,8 @@ def train(samples: list[Sample], cfg: TrainConfig, device: torch.device, log=pri
         weight_decay=cfg.weight_decay,
     )
     steps_per_epoch = max(1, len(samples) // cfg.batch_size)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, cfg.epochs * steps_per_epoch)
+    epochs = cfg.epochs if cfg.steps is None else max(1, round(cfg.steps / steps_per_epoch))
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, epochs * steps_per_epoch)
 
     def prepare(indices, seeds):
         """Augment and stack one batch on the CPU (runs in a worker thread)."""
@@ -255,7 +294,7 @@ def train(samples: list[Sample], cfg: TrainConfig, device: torch.device, log=pri
     # Decide every batch up front so the run is deterministic, then prepare
     # batches a few steps ahead in worker threads while the device trains.
     plan = []
-    for _ in range(cfg.epochs):
+    for _ in range(epochs):
         order = rng.permutation(len(samples))
         for step in range(steps_per_epoch):
             picked = order[step * cfg.batch_size : (step + 1) * cfg.batch_size]
@@ -266,7 +305,7 @@ def train(samples: list[Sample], cfg: TrainConfig, device: torch.device, log=pri
     with ThreadPoolExecutor(max_workers=4) as pool:
         pending = deque(pool.submit(prepare, *plan[i]) for i in range(min(4, len(plan))))
         submitted = len(pending)
-        for epoch in range(cfg.epochs):
+        for epoch in range(epochs):
             totals = np.zeros(2)
             for _ in range(steps_per_epoch):
                 images, heat_target, seg_target = (t.to(device) for t in pending.popleft().result())
@@ -288,7 +327,7 @@ def train(samples: list[Sample], cfg: TrainConfig, device: torch.device, log=pri
                 "seg_loss": float(totals[1] / steps_per_epoch),
             }
             history.append(entry)
-            if (epoch + 1) % 10 == 0 or epoch == 0:
+            if (epoch + 1) % 10 == 0 or epoch == 0 or epoch + 1 == epochs:
                 log(
                     f"  epoch {epoch + 1:3d}  heat {entry['heat_loss']:.3f}  seg {entry['seg_loss']:.3f}"
                 )
@@ -329,25 +368,25 @@ def save_checkpoint(path: Path | str, model: ShaftEndNet, cfg: TrainConfig, info
 
 
 def train_leave_one_surgery_out(
-    root: Path | str,
+    source,
     out_dir: Path | str,
     cfg: TrainConfig | None = None,
     device: str | None = None,
     log=print,
 ) -> dict:
-    """Train one model per surgery under ``root``, each on all the other surgeries.
+    """Train one model per surgery, each on every other surgery.
 
-    Writes ``<out_dir>/<surgery>.pt`` (the model that has NOT seen that surgery)
-    and ``<out_dir>/training.json``.
+    ``source`` is a list of recordings or the path of the extracted training
+    set. Writes ``<out_dir>/<surgery>.pt`` (the model that has NOT seen that
+    surgery, in any of its recordings) and ``<out_dir>/training.json``.
     """
     cfg = cfg or TrainConfig()
-    root, out_dir = Path(root), Path(out_dir)
+    out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     dev = pick_device(device)
-    surgeries = sorted(d for d in root.iterdir() if (d / "Masks").is_dir())
-    if len(surgeries) < 2:
+    data = samples_by_surgery(source)
+    if len(data) < 2:
         raise ValueError("leave-one-surgery-out needs at least two surgeries")
-    data = {d.name: load_samples(d) for d in surgeries}
 
     summary = {"config": asdict(cfg), "device": str(dev), "folds": {}}
     for held_out in data:
@@ -465,8 +504,11 @@ class LearnedDetector:
 # ------------------------------------------------------------ diagnostics
 
 
-def fit_report(root: Path | str, models_dir: Path | str, tolerance_px: float = 10.0) -> dict:
+def fit_report(source, models_dir: Path | str, tolerance_px: float = 10.0) -> dict:
     """Compare each fold's model on its training frames and on its held-out surgery.
+
+    ``source`` is a list of recordings or the path of the extracted training
+    set, and must be the data the models were trained on.
 
     For every annotated frame the heatmap peak is located without applying the
     detection threshold, so the report separates two failures: the peak being
@@ -478,8 +520,7 @@ def fit_report(root: Path | str, models_dir: Path | str, tolerance_px: float = 1
     The held-out numbers are a diagnostic, not an operating point: choosing a
     threshold from them would be selecting on the test surgeries.
     """
-    root = Path(root)
-    data = {d.name: load_samples(d) for d in sorted(root.iterdir()) if (d / "Masks").is_dir()}
+    data = samples_by_surgery(source)
 
     def measure(detector: LearnedDetector, samples: list[Sample]) -> dict:
         peaks, errors = [], []
@@ -534,9 +575,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m traineear.learned", description=main.__doc__)
     parser.add_argument("root", help="the extracted EndoVis'15 Training directory")
     parser.add_argument("models", help="directory of leave-one-surgery-out checkpoints")
+    parser.add_argument(
+        "--test",
+        nargs=2,
+        metavar=("FRAMES", "GT"),
+        help="also use the test set: its Testing directory and its ground-truth directory",
+    )
     parser.add_argument("--json", metavar="PATH", help="also write the report as JSON")
     args = parser.parse_args(argv)
-    report = fit_report(args.root, args.models)
+    from .endovis import find_recordings
+
+    report = fit_report(find_recordings(args.root, args.test), args.models)
     if args.json:
         Path(args.json).write_text(json.dumps(report, indent=2) + "\n")
     print(fit_report_markdown(report))
