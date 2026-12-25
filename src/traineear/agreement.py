@@ -10,7 +10,8 @@ Two questions, asked per metric across cases:
 
 With a handful of cases these are feasibility checks. The tests are exact or
 Monte Carlo permutation tests, two-sided, and are not corrected for the
-number of metrics.
+number of metrics. Intervals are 95% bootstrap percentile intervals over
+cases; with few cases they are approximate and tend to be too narrow.
 """
 
 from __future__ import annotations
@@ -125,6 +126,37 @@ def auc_p(positive, negative, limit: int = 500_000, seed: int = 0) -> float | No
     return (hits + 1) / (limit + 1)
 
 
+def bootstrap_interval(
+    statistic, n: int, strata=None, draws: int = 10_000, seed: int = 0, level: float = 0.95
+) -> list[float] | None:
+    """Percentile interval of ``statistic(index)`` over resamples of ``n`` cases.
+
+    Cases are drawn with replacement; with ``strata`` (one label per case)
+    they are drawn within each stratum, so group sizes stay as observed.
+    Resamples on which the statistic is undefined are left out. ``None`` if
+    ``draws`` is 0 or fewer than two resamples give a value.
+    """
+    if draws <= 0 or n == 0:
+        return None
+    rng = np.random.default_rng(seed)
+    if strata is None:
+        groups = [np.arange(n)]
+    else:
+        strata = np.asarray(strata)
+        groups = [np.flatnonzero(strata == label) for label in np.unique(strata)]
+    values = []
+    for _ in range(draws):
+        index = np.concatenate([rng.choice(g, size=len(g), replace=True) for g in groups])
+        value = statistic(index)
+        if value is not None:
+            values.append(value)
+    if len(values) < 2:
+        return None
+    tail = 100 * (1 - level) / 2
+    low, high = np.percentile(values, [tail, 100 - tail])
+    return [float(low), float(high)]
+
+
 # ----------------------------------------------------------------- analysis
 
 
@@ -139,21 +171,28 @@ def _pairs(cases: list[Case], source: str, metric: str, other: str):
     return np.array([a for a, _ in rows], float), np.array([b for _, b in rows], float)
 
 
-def agreement(cases: list[Case], source: str, metric: str) -> dict:
+def agreement(cases: list[Case], source: str, metric: str, draws: int = 10_000) -> dict:
     """A tracker's values of one metric against the reference's."""
     tracked, reference = _pairs(cases, source, metric, REFERENCE)
     if len(tracked) == 0:
         return {"cases": 0}
     relative = np.abs(tracked - reference) / np.abs(reference)
+    n = len(tracked)
     return {
-        "cases": len(tracked),
+        "cases": n,
         "spearman": spearman(tracked, reference),
+        "spearman_ci": bootstrap_interval(
+            lambda i: spearman(tracked[i], reference[i]), n, draws=draws
+        ),
         "median_relative_difference": float(np.median(relative)),
+        "median_relative_difference_ci": bootstrap_interval(
+            lambda i: float(np.median(relative[i])), n, draws=draws
+        ),
         "median_ratio": float(np.median(tracked / reference)),
     }
 
 
-def skill(cases: list[Case], source: str, metric: str) -> dict:
+def skill(cases: list[Case], source: str, metric: str, draws: int = 10_000) -> dict:
     """How one metric from one source relates to expertise and skill score."""
     rows = [
         (c.metrics[source].get(metric), c.experience, c.score)
@@ -170,13 +209,23 @@ def skill(cases: list[Case], source: str, metric: str) -> dict:
         "median_expert": float(np.median(values[expert])) if expert.any() else None,
         "median_novice": float(np.median(values[~expert])) if (~expert).any() else None,
         "auc_expert_higher": auc(values[expert], values[~expert]),
+        # Experts and novices are resampled separately, so each resample has both.
+        "auc_ci": bootstrap_interval(
+            lambda i: auc(values[i][expert[i]], values[i][~expert[i]]),
+            len(values),
+            strata=expert,
+            draws=draws,
+        ),
         "auc_p": auc_p(values[expert], values[~expert]),
         "spearman_with_score": spearman(values, scores),
+        "spearman_with_score_ci": bootstrap_interval(
+            lambda i: spearman(values[i], scores[i]), len(values), draws=draws
+        ),
         "spearman_p": spearman_p(values, scores),
     }
 
 
-def analyse(cases: list[Case], compare: list[str] | None = None) -> dict:
+def analyse(cases: list[Case], compare: list[str] | None = None, draws: int = 10_000) -> dict:
     """``compare`` names the sources whose values are set against the reference's
     (default: every other source). Leave out a source sampled at another rate:
     path length and jerk depend on the sampling rate.
@@ -188,8 +237,9 @@ def analyse(cases: list[Case], compare: list[str] | None = None) -> dict:
         "experts": sum(c.experience == "expert" for c in cases),
         "metrics": list(METRICS),
         "sources": sources,
-        "agreement": {s: {m: agreement(cases, s, m) for m in METRICS} for s in trackers},
-        "skill": {s: {m: skill(cases, s, m) for m in METRICS} for s in sources},
+        "bootstrap_draws": draws,
+        "agreement": {s: {m: agreement(cases, s, m, draws) for m in METRICS} for s in trackers},
+        "skill": {s: {m: skill(cases, s, m, draws) for m in METRICS} for s in sources},
         "per_case": {
             c.name: {"experience": c.experience, "score": c.score, **c.metrics} for c in cases
         },
@@ -201,6 +251,14 @@ def analyse(cases: list[Case], compare: list[str] | None = None) -> dict:
 
 def _num(v: float | None, digits: int = 2) -> str:
     return "–" if v is None else f"{v:.{digits}f}"
+
+
+def _with_ci(v: float | None, ci, digits: int = 2, percent: bool = False) -> str:
+    """A value followed by its interval, e.g. ``0.97 (0.88 to 0.99)``."""
+    if v is None:
+        return "–"
+    fmt = (lambda x: f"{100 * x:.0f}%") if percent else (lambda x: f"{x:.{digits}f}")
+    return fmt(v) if not ci else f"{fmt(v)} ({fmt(ci[0])} to {fmt(ci[1])})"
 
 
 def _p(v: float | None) -> str:
@@ -231,8 +289,12 @@ def to_markdown(result: dict, notes: list[str] | None = None) -> str:
             [
                 m,
                 str(a["cases"]),
-                _num(a.get("spearman")),
-                f"{100 * a['median_relative_difference']:.0f}%" if a["cases"] else "–",
+                _with_ci(a.get("spearman"), a.get("spearman_ci")),
+                _with_ci(
+                    a.get("median_relative_difference"),
+                    a.get("median_relative_difference_ci"),
+                    percent=True,
+                ),
                 _num(a.get("median_ratio")),
             ]
             for m, a in by_metric.items()
@@ -260,9 +322,9 @@ def to_markdown(result: dict, notes: list[str] | None = None) -> str:
                 str(s["cases"]),
                 _num(s["median_expert"], 3),
                 _num(s["median_novice"], 3),
-                _num(s["auc_expert_higher"]),
+                _with_ci(s["auc_expert_higher"], s.get("auc_ci")),
                 _p(s["auc_p"]),
-                _num(s["spearman_with_score"]),
+                _with_ci(s["spearman_with_score"], s.get("spearman_with_score_ci")),
                 _p(s["spearman_p"]),
             ]
             for m, s in by_metric.items()
@@ -293,6 +355,9 @@ def to_markdown(result: dict, notes: list[str] | None = None) -> str:
         "- **p**: two-sided permutation test (exact over every relabelling for AUC, "
         "Monte Carlo for Spearman). Not corrected for the number of metrics.",
         "- **Median relative difference**: median over cases of |tracker − annotation| / annotation.",
+        f"- **Intervals** in brackets: 95% bootstrap percentile intervals over cases "
+        f"({result.get('bootstrap_draws', 0):,} resamples; experts and novices resampled "
+        "separately for AUC). With this few cases they are approximate and tend to be too narrow.",
         "",
     ]
     return "\n".join(out)
@@ -357,10 +422,11 @@ def write_report(
     figure_source: str,
     notes: list[str] | None = None,
     compare: list[str] | None = None,
+    draws: int = 10_000,
 ) -> dict:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    result = analyse(cases, compare)
+    result = analyse(cases, compare, draws)
     (out_dir / "metrics.json").write_text(json.dumps(result, indent=2) + "\n")
     (out_dir / "metrics.md").write_text(to_markdown(result, notes))
     if any(figure_source in c.metrics for c in cases):

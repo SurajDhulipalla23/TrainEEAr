@@ -14,30 +14,63 @@
     "learned+kf, annotated frames",
     "learned+kf, every frame tracked"
   ],
+  "bootstrap_draws": 10000,
   "agreement": {
     "learned, annotated frames": {
       "K-03 ratio": {
         "cases": 15,
         "spearman": 0.9678571428571429,
+        "spearman_ci": [
+          0.8553345388788427,
+          0.9963436928702011
+        ],
         "median_relative_difference": 0.06265060240963863,
+        "median_relative_difference_ci": [
+          0.009876543209876628,
+          0.11553784860557775
+        ],
         "median_ratio": 0.9525691699604744
       },
       "K-08 path length": {
         "cases": 15,
         "spearman": 0.9571428571428571,
+        "spearman_ci": [
+          0.7789754793655805,
+          1.0
+        ],
         "median_relative_difference": 0.08236868213984856,
+        "median_relative_difference_ci": [
+          0.046439243586551715,
+          0.16700706772876797
+        ],
         "median_ratio": 0.941106585205719
       },
       "K-08 speed": {
         "cases": 15,
         "spearman": 0.9214285714285713,
+        "spearman_ci": [
+          0.6605839416058393,
+          0.996336996336996
+        ],
         "median_relative_difference": 0.07598402971326564,
+        "median_relative_difference_ci": [
+          0.03423288783527637,
+          0.12510191827609046
+        ],
         "median_ratio": 0.930742102894897
       },
       "K-08 smoothness (jerk)": {
         "cases": 15,
         "spearman": 0.9214285714285713,
+        "spearman_ci": [
+          0.6732945347379238,
+          0.9927007299270071
+        ],
         "median_relative_difference": 0.08243842679862665,
+        "median_relative_difference_ci": [
+          0.03505988363074565,
+          0.14135833617457802
+        ],
         "median_ratio": 0.9256551345945815
       }
     },
@@ -45,25 +78,57 @@
       "K-03 ratio": {
         "cases": 15,
         "spearman": 0.9749999999999999,
+        "spearman_ci": [
+          0.8631938305339016,
+          1.0
+        ],
         "median_relative_difference": 0.15644171779141108,
+        "median_relative_difference_ci": [
+          0.06833712984054674,
+          0.2014388489208633
+        ],
         "median_ratio": 0.843558282208589
       },
       "K-08 path length": {
         "cases": 15,
         "spearman": 0.95,
+        "spearman_ci": [
+          0.7632058287795992,
+          0.9964028776978417
+        ],
         "median_relative_difference": 0.3813956521831951,
+        "median_relative_difference_ci": [
+          0.18539889816710295,
+          0.5140102241815497
+        ],
         "median_ratio": 1.3813956521831952
       },
       "K-08 speed": {
         "cases": 15,
         "spearman": 0.8321428571428571,
+        "spearman_ci": [
+          0.49544084598400046,
+          0.970961887477314
+        ],
         "median_relative_difference": 0.12645757502275065,
+        "median_relative_difference_ci": [
+          0.10208948000195871,
+          0.22055070295377674
+        ],
         "median_ratio": 1.1264575750227506
       },
       "K-08 smoothness (jerk)": {
         "cases": 15,
         "spearman": 0.8428571428571429,
+        "spearman_ci": [
+          0.489126438618926,
+          0.9850481212690789
+        ],
         "median_relative_difference": 0.15820788997024257,
+        "median_relative_difference_ci": [
+          0.08519750145059661,
+          0.321346644193688
+        ],
         "median_ratio": 1.1582078899702426
       }
     }
@@ -76,8 +141,16 @@
         "median_expert": 1.5784061696658098,
         "median_novice": 2.237198182311449,
         "auc_expert_higher": 0.24,
+        "auc_ci": [
+          0.0,
+          0.6
+        ],
         "auc_p": 0.12920412920412921,
         "spearman_with_score": -0.5005463487333821,
+        "spearman_with_score_ci": [
+          -0.9144431523084188,
+          0.08735792102506029
+        ],
         "spearman_p": 0.05952940470595294
       },
       "K-08 path length": {
@@ -86,8 +159,16 @@
         "median_expert": 30.229894880263828,
         "median_novice": 34.21622101234374,
         "auc_expert_higher": 0.52,
+        "auc_ci": [
+          0.16,
+          0.86
+        ],
         "auc_p": 0.9530469530469531,
         "spearman_with_score": 0.19475803387080687,
+        "spearman_with_score_ci": [
+          -0.40677178795792956,
+          0.7624745343985834
+        ],
         "spearman_p": 0.4846351536484635
       },
       "K-08 speed": {
@@ -96,8 +177,16 @@
         "median_expert": 0.12782845688345093,
         "median_novice": 0.11526376431278357,
         "auc_expert_higher": 0.6,
+        "auc_ci": [
+          0.22,
+          0.94
+        ],
         "auc_p": 0.594072594072594,
         "spearman_with_score": 0.03822353935782191,
+        "spearman_with_score_ci": [
+          -0.5799656637952649,
+          0.5767382038217859
+        ],
         "spearman_p": 0.8919310806891931
       },
       "K-08 smoothness (jerk)": {
@@ -106,8 +195,16 @@
         "median_expert": 0.3546012269660873,
         "median_novice": 0.33169777409905493,
         "auc_expert_higher": 0.64,
+        "auc_ci": [
+          0.26,
+          0.96
+        ],
         "auc_p": 0.43956043956043955,
         "spearman_with_score": 0.13287230348195236,
+        "spearman_with_score_ci": [
+          -0.49211924413898983,
+          0.6310029071425999
+        ],
         "spearman_p": 0.6337536624633754
       }
     },
@@ -118,8 +215,16 @@
         "median_expert": 1.4980237154150198,
         "median_novice": 1.9967500598978258,
         "auc_expert_higher": 0.22,
+        "auc_ci": [
+          0.0,
+          0.54
+        ],
         "auc_p": 0.09923409923409923,
         "spearman_with_score": -0.5751732589081773,
+        "spearman_with_score_ci": [
+          -0.9102178294349572,
+          -0.009314195550560057
+        ],
         "spearman_p": 0.027419725802741973
       },
       "K-08 path length": {
@@ -128,8 +233,16 @@
         "median_expert": 28.378531170803,
         "median_novice": 34.93022275175967,
         "auc_expert_higher": 0.52,
+        "auc_ci": [
+          0.18,
+          0.86
+        ],
         "auc_p": 0.9530469530469531,
         "spearman_with_score": 0.16745550575807694,
+        "spearman_with_score_ci": [
+          -0.4149309733361161,
+          0.6843218377631046
+        ],
         "spearman_p": 0.5478245217547825
       },
       "K-08 speed": {
@@ -138,8 +251,16 @@
         "median_expert": 0.12752713012665257,
         "median_novice": 0.11282782253113743,
         "auc_expert_higher": 0.56,
+        "auc_ci": [
+          0.24,
+          0.9
+        ],
         "auc_p": 0.7678987678987679,
         "spearman_with_score": 0.061885730388854525,
+        "spearman_with_score_ci": [
+          -0.5011181994822044,
+          0.5621060109061028
+        ],
         "spearman_p": 0.8268317316826832
       },
       "K-08 smoothness (jerk)": {
@@ -148,8 +269,16 @@
         "median_expert": 0.34762583801154473,
         "median_novice": 0.31266463599246885,
         "auc_expert_higher": 0.6,
+        "auc_ci": [
+          0.26,
+          0.9
+        ],
         "auc_p": 0.594072594072594,
         "spearman_with_score": 0.07462691017479516,
+        "spearman_with_score_ci": [
+          -0.48107226786909024,
+          0.5514236756717038
+        ],
         "spearman_p": 0.7924420755792442
       }
     },
@@ -160,8 +289,16 @@
         "median_expert": 1.4972419227738376,
         "median_novice": 2.0169802372564636,
         "auc_expert_higher": 0.2,
+        "auc_ci": [
+          0.0,
+          0.48
+        ],
         "auc_p": 0.07525807525807526,
         "spearman_with_score": -0.5951951128575126,
+        "spearman_with_score_ci": [
+          -0.8998491487787703,
+          -0.03810551420319238
+        ],
         "spearman_p": 0.02175978240217598
       },
       "K-08 path length": {
@@ -170,8 +307,16 @@
         "median_expert": 77.11268527479812,
         "median_novice": 90.66617246982644,
         "auc_expert_higher": 0.54,
+        "auc_ci": [
+          0.2,
+          0.86
+        ],
         "auc_p": 0.8591408591408591,
         "spearman_with_score": 0.24026224739202343,
+        "spearman_with_score_ci": [
+          -0.34221003780961845,
+          0.7528553199058828
+        ],
         "spearman_p": 0.3865161348386516
       },
       "K-08 speed": {
@@ -180,8 +325,16 @@
         "median_expert": 0.3211820409103295,
         "median_novice": 0.28412724837121717,
         "auc_expert_higher": 0.62,
+        "auc_ci": [
+          0.28,
+          0.92
+        ],
         "auc_p": 0.5134865134865135,
         "spearman_with_score": 0.17837651700316892,
+        "spearman_with_score_ci": [
+          -0.37701600021942455,
+          0.6280592615272937
+        ],
         "spearman_p": 0.5211847881521184
       },
       "K-08 smoothness (jerk)": {
@@ -190,8 +343,16 @@
         "median_expert": 19.631589537320508,
         "median_novice": 15.458684663479861,
         "auc_expert_higher": 0.7,
+        "auc_ci": [
+          0.36,
+          1.0
+        ],
         "auc_p": 0.2544122544122544,
         "spearman_with_score": 0.4514017981304682,
+        "spearman_with_score_ci": [
+          -0.0663455145045076,
+          0.7786987439874095
+        ],
         "spearman_p": 0.0935390646093539
       }
     },
@@ -202,8 +363,16 @@
         "median_expert": 1.3494505494505495,
         "median_novice": 1.7623986604507729,
         "auc_expert_higher": 0.22,
+        "auc_ci": [
+          0.0,
+          0.56
+        ],
         "auc_p": 0.09923409923409923,
         "spearman_with_score": -0.511467359978474,
+        "spearman_with_score_ci": [
+          -0.924758918480097,
+          0.08074721463802362
+        ],
         "spearman_p": 0.05405945940540595
       },
       "K-08 path length": {
@@ -212,8 +381,16 @@
         "median_expert": 35.390126113641216,
         "median_novice": 45.83171429804796,
         "auc_expert_higher": 0.48,
+        "auc_ci": [
+          0.1,
+          0.84
+        ],
         "auc_p": 0.9530469530469531,
         "spearman_with_score": 0.11467061807346574,
+        "spearman_with_score_ci": [
+          -0.47795995559859916,
+          0.6826136579438274
+        ],
         "spearman_p": 0.6806731932680673
       },
       "K-08 speed": {
@@ -222,8 +399,16 @@
         "median_expert": 0.1452976830249007,
         "median_novice": 0.13890869025152955,
         "auc_expert_higher": 0.6,
+        "auc_ci": [
+          0.26,
+          0.9
+        ],
         "auc_p": 0.594072594072594,
         "spearman_with_score": 0.09282859558328178,
+        "spearman_with_score_ci": [
+          -0.4638433786998723,
+          0.5816191005012479
+        ],
         "spearman_p": 0.7405425945740542
       },
       "K-08 smoothness (jerk)": {
@@ -232,8 +417,16 @@
         "median_expert": 0.4025978345420427,
         "median_novice": 0.3820418171333403,
         "auc_expert_higher": 0.6,
+        "auc_ci": [
+          0.26,
+          0.9
+        ],
         "auc_p": 0.594072594072594,
         "spearman_with_score": 0.0819075843381898,
+        "spearman_with_score_ci": [
+          -0.44526023446795454,
+          0.5441352996594031
+        ],
         "spearman_p": 0.7697823021769782
       }
     },
@@ -244,8 +437,16 @@
         "median_expert": 1.3584404076207355,
         "median_novice": 1.7699658567239211,
         "auc_expert_higher": 0.26,
+        "auc_ci": [
+          0.0,
+          0.6
+        ],
         "auc_p": 0.1645021645021645,
         "spearman_with_score": -0.49326567456998754,
+        "spearman_with_score_ci": [
+          -0.8998613029195097,
+          0.1165936167496286
+        ],
         "spearman_p": 0.06325936740632594
       },
       "K-08 path length": {
@@ -254,8 +455,16 @@
         "median_expert": 101.74718917189072,
         "median_novice": 127.33574542556093,
         "auc_expert_higher": 0.5,
+        "auc_ci": [
+          0.1,
+          0.84
+        ],
         "auc_p": 1.0,
         "spearman_with_score": 0.0819075843381898,
+        "spearman_with_score_ci": [
+          -0.5166632815924258,
+          0.6463969389575953
+        ],
         "spearman_p": 0.7700922990770093
       },
       "K-08 speed": {
@@ -264,8 +473,16 @@
         "median_expert": 0.35527338408473896,
         "median_novice": 0.34943483352836835,
         "auc_expert_higher": 0.62,
+        "auc_ci": [
+          0.28,
+          0.92
+        ],
         "auc_p": 0.5134865134865135,
         "spearman_with_score": 0.07280674163394649,
+        "spearman_with_score_ci": [
+          -0.5236978194132443,
+          0.57661138028406
+        ],
         "spearman_p": 0.7964420355796442
       },
       "K-08 smoothness (jerk)": {
@@ -274,8 +491,16 @@
         "median_expert": 21.615119109202578,
         "median_novice": 21.107837263593616,
         "auc_expert_higher": 0.6,
+        "auc_ci": [
+          0.24,
+          0.92
+        ],
         "auc_p": 0.594072594072594,
         "spearman_with_score": 0.13469247202280102,
+        "spearman_with_score_ci": [
+          -0.441790352867994,
+          0.6212375510764967
+        ],
         "spearman_p": 0.6287437125628744
       }
     }

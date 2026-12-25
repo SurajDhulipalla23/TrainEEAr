@@ -158,7 +158,7 @@ def _cmd_grade(args: argparse.Namespace) -> int:
         "Phase: nasal, as given by the dataset. No phase is detected.",
     ]
     compare = [f"{m}, annotated frames" for m in methods]
-    result = agreement.write_report(cases, out, compare[0], notes, compare)
+    result = agreement.write_report(cases, out, compare[0], notes, compare, args.bootstrap)
     print(agreement.to_markdown(result, notes))
     print(f"report written to {out}/")
     return 0
@@ -298,6 +298,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="faculty-set thresholds by criterion ID; nothing is defaulted in code",
     )
     p.add_argument("--stride", type=int, default=5, help="track every Nth video frame (default 5)")
+    p.add_argument(
+        "--bootstrap",
+        type=int,
+        default=10_000,
+        metavar="N",
+        help="resamples for the confidence intervals (default 10000; 0 for none)",
+    )
     p.add_argument(
         "--report-method",
         default="learned",

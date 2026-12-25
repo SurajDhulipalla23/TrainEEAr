@@ -27,7 +27,7 @@ trainer.
 | Does the original threshold tracker work on real endoscopic video? | No | The original heuristic is within 10 px of the instrument on 0% of frames, on six real surgeries and on fifteen phantom procedures; the improved threshold method reaches 1% at best. On the phantom the original reports a point on 99.9% of frames that have no instrument. |
 | Can a learned detector follow an instrument for a surgeon it has never seen? | On a phantom of this approach, yes for presence, roughly for position | It reports on 92% of frames with an instrument and 13% of frames without. Median tip error is 21.5 px, about 3% of the view width. |
 | Does it carry over to a different surgery? | No | Across six laparoscopic surgeries it is within 10 px on 17% of frames, and on 4% for the two surgeries held back until the configuration was fixed. |
-| Is the tracker good enough to compute grading metrics from? | Yes, on the phantom | Time in view, path length, speed and smoothness from the tracker rank the fifteen surgeons as the annotations do (rank correlation 0.92 to 0.97) and are typically within 6% to 8%. |
+| Is the tracker good enough to compute grading metrics from? | Yes, on the phantom | Time in view, path length, speed and smoothness from the tracker rank the fifteen surgeons as the annotations do (rank correlation 0.92 to 0.97, with 95% intervals that stay at 0.66 or higher) and are typically within 6% to 8%. |
 | Do those metrics relate to skill? | Time in view leans that way; motion does not | Experts have an instrument in view for a median 63% of the procedure, novices 45%. With fifteen surgeons that is suggestive, not established (p = 0.10 to 0.13 for expert against novice). Path length, speed and smoothness show no relation. |
 
 ![Each grading metric from the tracker against the same metric from the annotations, one point per surgeon](results/pituitary-phantom-grading/agreement.png)
@@ -456,15 +456,20 @@ compared across the 15 videos:
 
 | Metric | Rank correlation with annotation | Median relative difference | Median tracker / annotation |
 |---|---|---|---|
-| `K-03` ratio | 0.97 | 6% | 0.95 |
-| `K-08` path length | 0.96 | 8% | 0.94 |
-| `K-08` speed | 0.92 | 8% | 0.93 |
-| `K-08` smoothness (jerk) | 0.92 | 8% | 0.93 |
+| `K-03` ratio | 0.97 (0.86 to 1.00) | 6% (1% to 12%) | 0.95 |
+| `K-08` path length | 0.96 (0.78 to 1.00) | 8% (5% to 17%) | 0.94 |
+| `K-08` speed | 0.92 (0.66 to 1.00) | 8% (3% to 13%) | 0.93 |
+| `K-08` smoothness (jerk) | 0.92 (0.67 to 0.99) | 8% (4% to 14%) | 0.93 |
+
+Brackets here and below are 95% bootstrap intervals over the fifteen
+surgeons (10,000 resamples). With fifteen cases they are approximate and
+tend to be too narrow.
 
 ![Each metric from the tracker against the same metric from the annotations, one point per surgeon](results/pituitary-phantom-grading/agreement.png)
 
 The tracker ranks the surgeons almost as the annotations do, and its values
-are typically within 6% to 8%. A 21 px tip error matters little here, because
+are typically within 6% to 8%. The intervals put the rank correlation at
+0.66 or higher for every metric. A 21 px tip error matters little here, because
 between two samples a second apart the tip typically moves about 80 px. The
 two videos furthest from the line on `K-03` (ratios above 4 from the
 annotations, 3.1 and 3.5 from the tracker) are the ones with the least
@@ -483,14 +488,14 @@ sample per second, smoothness is a coarse quantity for both.
 
 | Source | Metric | Median, experts | Median, novices | AUC (expert higher) | p | Rank correlation with skill score | p |
 |---|---|---|---|---|---|---|---|
-| Annotations | `K-03` ratio | 1.58 | 2.24 | 0.24 | 0.13 | -0.50 | 0.06 |
-| Annotations | `K-08` path length | 30.2 | 34.2 | 0.52 | 0.95 | 0.19 | 0.49 |
-| Annotations | `K-08` speed | 0.128 | 0.115 | 0.60 | 0.59 | 0.04 | 0.89 |
-| Annotations | `K-08` smoothness (jerk) | 0.355 | 0.332 | 0.64 | 0.44 | 0.13 | 0.63 |
-| Tracker, same frames | `K-03` ratio | 1.50 | 2.00 | 0.22 | 0.10 | -0.58 | 0.03 |
-| Tracker, same frames | `K-08` path length | 28.4 | 34.9 | 0.52 | 0.95 | 0.17 | 0.55 |
-| Tracker, same frames | `K-08` speed | 0.128 | 0.113 | 0.56 | 0.77 | 0.06 | 0.83 |
-| Tracker, same frames | `K-08` smoothness (jerk) | 0.348 | 0.313 | 0.60 | 0.59 | 0.07 | 0.79 |
+| Annotations | `K-03` ratio | 1.58 | 2.24 | 0.24 (0.00 to 0.60) | 0.13 | -0.50 (-0.91 to 0.09) | 0.06 |
+| Annotations | `K-08` path length | 30.2 | 34.2 | 0.52 (0.16 to 0.86) | 0.95 | 0.19 (-0.41 to 0.76) | 0.49 |
+| Annotations | `K-08` speed | 0.128 | 0.115 | 0.60 (0.22 to 0.94) | 0.59 | 0.04 (-0.58 to 0.58) | 0.89 |
+| Annotations | `K-08` smoothness (jerk) | 0.355 | 0.332 | 0.64 (0.26 to 0.96) | 0.44 | 0.13 (-0.49 to 0.63) | 0.63 |
+| Tracker, same frames | `K-03` ratio | 1.50 | 2.00 | 0.22 (0.00 to 0.54) | 0.10 | -0.58 (-0.91 to -0.01) | 0.03 |
+| Tracker, same frames | `K-08` path length | 28.4 | 34.9 | 0.52 (0.18 to 0.86) | 0.95 | 0.17 (-0.41 to 0.68) | 0.55 |
+| Tracker, same frames | `K-08` speed | 0.128 | 0.113 | 0.56 (0.24 to 0.90) | 0.77 | 0.06 (-0.50 to 0.56) | 0.83 |
+| Tracker, same frames | `K-08` smoothness (jerk) | 0.348 | 0.313 | 0.60 (0.26 to 0.90) | 0.59 | 0.07 (-0.48 to 0.55) | 0.79 |
 
 AUC is the chance that a random expert has a higher value than a random
 novice; 0.5 is no separation. The p-values are two-sided permutation tests,
@@ -501,7 +506,9 @@ not corrected for the eight tests per source.
   the ratio falls as the skill score rises. With fifteen surgeons this is
   suggestive, not established: experts and novices are not separated at the
   0.05 level from either source, and the correlation with the skill score
-  would not survive a correction for the number of tests.
+  would not survive a correction for the number of tests. The intervals say
+  the same. For expert against novice they include 0.5, no separation, and
+  for the skill score they include zero or barely exclude it.
 * The `K-08` motion metrics show no relation to expertise or to the skill
   score, from the annotations or from the tracker.
 * Both points match what the dataset's paper reports: time-based metrics
@@ -608,8 +615,9 @@ would be a separate piece of work:
 pytest
 ```
 
-The learned-detector tests need PyTorch and are skipped without it, as they
-are in CI.
+The learned-detector tests need PyTorch and are skipped without it. CI runs
+the suite twice: without PyTorch on Python 3.10 and 3.12, and with a CPU
+build of PyTorch so that the learned-detector tests run too.
 
 ## Short YouTube Demo
 The original tool-tracking algorithm, outside the device:

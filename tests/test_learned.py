@@ -277,6 +277,7 @@ def test_grading_the_phantom_dataset_writes_cases_and_a_report(tmp_path, capsys)
     out, tracks = tmp_path / "grading", tmp_path / "tracks"
     args = ["grade", "--pituitary", str(root), "--learned", str(tmp_path / "models")]
     args += ["--out", str(out), "--tracks", str(tracks), "--thresholds", str(tmp_path / "none")]
+    args += ["--bootstrap", "50"]
     assert main(args) == 0
     assert "every result needs review" in capsys.readouterr().out
     assert len(list(tracks.glob("*.csv"))) == 9  # annotation and two trackers per case
