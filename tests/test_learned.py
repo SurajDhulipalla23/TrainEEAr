@@ -261,3 +261,32 @@ def test_training_on_the_phantom_dataset_holds_out_a_fold(tmp_path):
     report = learned.fit_report(samples, out, prescaled=True)
     assert report["folds"]["fold2"]["held_out"]["frames"] == 3
     assert report["folds"]["fold2"]["train"]["frames"] == 6
+
+
+def test_grading_the_phantom_dataset_writes_cases_and_a_report(tmp_path, capsys):
+    from test_pituitary import make_dataset
+
+    from traineear import pituitary
+
+    root = make_dataset(tmp_path / "phantom")
+    samples = learned.pituitary_samples(pituitary.find_recordings(root), 0.5)
+    cfg = learned.TrainConfig(steps=1, batch_size=2, pretrained=False, input_scale=0.5)
+    learned.train_leave_one_surgery_out(
+        samples, tmp_path / "models", cfg, device="cpu", log=lambda *_: None, prescaled=True
+    )
+    out, tracks = tmp_path / "grading", tmp_path / "tracks"
+    args = ["grade", "--pituitary", str(root), "--learned", str(tmp_path / "models")]
+    args += ["--out", str(out), "--tracks", str(tracks), "--thresholds", str(tmp_path / "none")]
+    assert main(args) == 0
+    assert "every result needs review" in capsys.readouterr().out
+    assert len(list(tracks.glob("*.csv"))) == 9  # annotation and two trackers per case
+    case = json.loads((out / "cases" / "pituitary-01.json").read_text())
+    assert [r["id"] for r in case["results"]] == ["K-03", "K-08"]
+    assert all(r["status"] == "needs review" for r in case["results"])
+    report = json.loads((out / "metrics.json").read_text())
+    assert report["cases"] == 3 and report["experts"] == 1
+    assert list(report["agreement"]) == ["learned, annotated frames", "learned+kf, annotated frames"]
+
+    # A second run reads the cached tracks and does not track again.
+    assert main(args) == 0
+    assert "tracking" not in capsys.readouterr().out

@@ -1,0 +1,14 @@
+# Thresholds for the assessment criteria, by criterion ID.
+#
+# Every value here is set by faculty. Nothing is defaulted in code: while a
+# value is null, results for that criterion are reported as "needs review".
+#
+# min_confidence: the lowest confidence at which an automated result may be
+# reported without review. No confidence is defined for K-03 or K-08 yet
+# (an open question for faculty), so these stay null.
+
+K-03:
+  min_confidence: null
+
+K-08:
+  min_confidence: null

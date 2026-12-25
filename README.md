@@ -78,7 +78,8 @@ this repository does not report device performance. It reports three things:
 how the methods do on real surgical video from a public dataset, how they do
 on public videos of the endonasal approach performed on a bench-top phantom
 (the closest public data to the trainer), and how they respond to controlled
-conditions in rendered sequences.
+conditions in rendered sequences. For the phantom videos it also reports
+whether the tracker's output is good enough to compute grading metrics from.
 
 ### Real surgery: EndoVis'15 rigid instruments
 
@@ -394,6 +395,108 @@ and no trained weights are in this repository. Reference: Das et al.,
 real-time instrument tracking on a high-fidelity bench-top phantom", 2024,
 [arXiv:2409.17025](https://arxiv.org/abs/2409.17025).
 
+### From tracking to grading: time in view and path metrics
+
+The trainer is meant to grade technique, so the question that matters is not
+tip error but whether metrics computed from the tracker match the same
+metrics computed from the annotations, and whether they relate to skill. The
+phantom dataset allows both: it has an expertise label (five experts, ten
+novices) and a skill score (mOSATS, 10 to 50) for each surgeon.
+
+Two criteria from a draft resident assessment checklist for this approach
+are computed. The checklist is not a validated instrument. It names the
+criteria but not how to compute them, and neither does the dataset's paper,
+so the definitions are provisional:
+
+| ID | Criterion | Computed here as |
+|---|---|---|
+| `K-03` | Ratio of procedure time to instrument-visible time | Sampled frames divided by frames with an instrument in view. 1 means always in view. |
+| `K-08` | Instrument motion: path length | Tip movement summed over consecutive samples that both have a tip, in widths of the endoscope view |
+| `K-08` | Instrument motion: speed | Path length divided by the time over which it was measured |
+| `K-08` | Instrument motion: smoothness | Mean jerk magnitude over runs of four or more consecutive tips. Lower is smoother. |
+
+Every video is the nasal phase, as given by the dataset; no phase is
+detected. Nothing is graded: `thresholds.yaml` holds the thresholds, all
+unset, and `traineear grade` writes one JSON file per case in which every
+result is marked "needs review".
+
+#### Does the tracker reproduce the annotations' metrics?
+
+Each surgeon is tracked by a model that never saw them. The tracker's values
+are computed on the same once-per-second frames as the annotations', and
+compared across the 15 videos:
+
+| Metric | Rank correlation with annotation | Median relative difference | Median tracker / annotation |
+|---|---|---|---|
+| `K-03` ratio | 0.97 | 6% | 0.95 |
+| `K-08` path length | 0.96 | 8% | 0.94 |
+| `K-08` speed | 0.92 | 8% | 0.93 |
+| `K-08` smoothness (jerk) | 0.92 | 8% | 0.93 |
+
+![Each metric from the tracker against the same metric from the annotations, one point per surgeon](results/pituitary-phantom-grading/agreement.png)
+
+The tracker ranks the surgeons almost as the annotations do, and its values
+are typically within 6% to 8%. A 21 px tip error matters little here, because
+between two samples a second apart the tip typically moves about 80 px. The
+two videos furthest from the line on `K-03` (ratios above 4 from the
+annotations, 3.1 and 3.5 from the tracker) are the ones with the least
+instrument time, where false outputs weigh most.
+
+With the Kalman filter the agreement is worse: path length comes out 38% too
+long, because the filter keeps reporting a moving point after the instrument
+has gone.
+
+Two limits on this result. The reference tip is the same derived definition
+the tracker was trained on, so this shows the tracker reproduces those
+metrics, not that the derived tip is the right thing to measure. And at one
+sample per second, smoothness is a coarse quantity for both.
+
+#### Do the metrics relate to skill?
+
+| Source | Metric | Median, experts | Median, novices | AUC (expert higher) | p | Rank correlation with skill score | p |
+|---|---|---|---|---|---|---|---|
+| Annotations | `K-03` ratio | 1.58 | 2.24 | 0.24 | 0.13 | -0.50 | 0.06 |
+| Annotations | `K-08` path length | 30.2 | 34.2 | 0.52 | 0.95 | 0.19 | 0.49 |
+| Annotations | `K-08` speed | 0.128 | 0.115 | 0.60 | 0.59 | 0.04 | 0.89 |
+| Annotations | `K-08` smoothness (jerk) | 0.355 | 0.332 | 0.64 | 0.44 | 0.13 | 0.63 |
+| Tracker, same frames | `K-03` ratio | 1.50 | 2.00 | 0.22 | 0.10 | -0.58 | 0.03 |
+| Tracker, same frames | `K-08` path length | 28.4 | 34.9 | 0.52 | 0.95 | 0.17 | 0.55 |
+| Tracker, same frames | `K-08` speed | 0.128 | 0.113 | 0.56 | 0.77 | 0.06 | 0.83 |
+| Tracker, same frames | `K-08` smoothness (jerk) | 0.348 | 0.313 | 0.60 | 0.59 | 0.07 | 0.79 |
+
+AUC is the chance that a random expert has a higher value than a random
+novice; 0.5 is no separation. The p-values are two-sided permutation tests,
+not corrected for the eight tests per source.
+
+* `K-03` leans the way one would expect. Experts have an instrument in view
+  for more of the procedure (a median of 63% of the time against 45%), and
+  the ratio falls as the skill score rises. With fifteen surgeons this is
+  suggestive, not established: experts and novices are not separated at the
+  0.05 level from either source, and the correlation with the skill score
+  would not survive a correction for the number of tests.
+* The `K-08` motion metrics show no relation to expertise or to the skill
+  score, from the annotations or from the tracker.
+* Both points match what the dataset's paper reports: time-based metrics
+  predicted skill better than motion-based ones.
+* The same conclusions follow from the tracker as from the annotations, on
+  every metric.
+
+Limits: fifteen surgeons, five of them experts, with expertise self-reported.
+The share of time with an instrument in view had been looked at next to the
+expertise labels before this analysis was fixed, so the `K-03` result is not
+blind; the path metrics had not been computed. Path length and jerk depend
+on the sampling rate, so values at one sample per second are not comparable
+with the five per second in the per-case files. Full tables, including the
+Kalman variant and the tracker at five samples per second, are in
+[results/pituitary-phantom-grading/metrics.md](results/pituitary-phantom-grading/metrics.md).
+
+```bash
+traineear grade --pituitary $PHANTOM --learned models/pituitary-5fold --out results/pituitary-phantom-grading
+```
+
+Tracking takes about 40 minutes the first time; the per-frame tracks are
+cached outside the repository.
+
 ### Controlled conditions: synthetic sequences
 
 Seven rendered sequences, each isolating one condition that breaks threshold
@@ -452,9 +555,13 @@ Full tables are in [results/synthetic/results.md](results/synthetic/results.md).
 * Training data from other sources for the EndoVis detector. Going from
   three to five training surgeries of that dataset did not improve where it
   looks in an unseen surgery.
-* Path metrics for grading: time with an instrument in view, path length,
-  speed and smoothness, and how they relate to the phantom dataset's
-  expert and novice labels and skill scores.
+* Faculty definitions for the grading criteria. How `K-03` and `K-08` are
+  computed here is provisional, no confidence is defined for them, and no
+  threshold is set.
+* Phase and out-of-body detection. Procedure time here is the whole
+  recording, and the phase is taken from the dataset.
+* A larger skill study. Fifteen surgeons are too few to establish that time
+  in view tracks skill.
 * Several seeds per configuration, to measure run-to-run spread.
 * Kalman noise parameters fitted from data. The defaults are starting values.
 * Errors in millimetres. That needs camera calibration and a second view;
