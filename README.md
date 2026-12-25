@@ -15,6 +15,34 @@ Tool tracking for an Endoscopic Endonasal Approach trainer for neurosurgical res
 
 This repository holds the tool-tracking software and its evaluation harness.
 
+## Findings
+
+The question this repository set out to answer: can a tool tracker for this
+trainer support objective grading of a resident's technique? It is answered
+on public data only, because there are no recordings from the physical
+trainer.
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Does the original threshold tracker work on real endoscopic video? | No | The original heuristic is within 10 px of the instrument on 0% of frames, on six real surgeries and on fifteen phantom procedures; the improved threshold method reaches 1% at best. On the phantom the original reports a point on 99.9% of frames that have no instrument. |
+| Can a learned detector follow an instrument for a surgeon it has never seen? | On a phantom of this approach, yes for presence, roughly for position | It reports on 92% of frames with an instrument and 13% of frames without. Median tip error is 21.5 px, about 3% of the view width. |
+| Does it carry over to a different surgery? | No | Across six laparoscopic surgeries it is within 10 px on 17% of frames, and on 4% for the two surgeries held back until the configuration was fixed. |
+| Is the tracker good enough to compute grading metrics from? | Yes, on the phantom | Time in view, path length, speed and smoothness from the tracker rank the fifteen surgeons as the annotations do (rank correlation 0.92 to 0.97) and are typically within 6% to 8%. |
+| Do those metrics relate to skill? | Time in view leans that way; motion does not | Experts have an instrument in view for a median 63% of the procedure, novices 45%. With fifteen surgeons that is suggestive, not established (p = 0.10 to 0.13 for expert against novice). Path length, speed and smoothness show no relation. |
+
+![Each grading metric from the tracker against the same metric from the annotations, one point per surgeon](results/pituitary-phantom-grading/agreement.png)
+
+So: automatic tracking is not the obstacle to grading on a phantom of this
+approach. A detector trained on twelve surgeons reproduces, for a
+thirteenth, the metrics computed from an annotator's outlines. What the data cannot yet say is which
+metrics mean skill; of the two criteria tested, only time in view shows a
+sign of it, and fifteen surgeons are too few to settle that.
+
+Nothing here grades anyone. The metric definitions are provisional, no
+threshold is set, and every result is reported as "needs review". Details
+and limits are under [Results](#results); what was left out is under
+[Out of scope](#out-of-scope).
+
 ## Install
 
 ```bash
@@ -546,27 +574,33 @@ What these runs show:
 
 Full tables are in [results/synthetic/results.md](results/synthetic/results.md).
 
-## Not done yet
+## Out of scope
 
-* A better tip target on the phantom dataset. The detector finds the
-  instrument but places the derived tip within 10 px on only a fifth of
-  frames, on seen and unseen surgeons alike. Longer training and hand-labelled
-  tips on a sample of frames would show which of the two is the cause.
-* Training data from other sources for the EndoVis detector. Going from
-  three to five training surgeries of that dataset did not improve where it
-  looks in an unseen surgery.
-* Faculty definitions for the grading criteria. How `K-03` and `K-08` are
-  computed here is provisional, no confidence is defined for them, and no
-  threshold is set.
-* Phase and out-of-body detection. Procedure time here is the whole
+The project ends at the question above. These were not attempted, and each
+would be a separate piece of work:
+
+* **Device performance.** There are no recordings from the physical trainer
+  in this repository. Errors in millimetres would need camera calibration
+  and a second view; pixel error from one camera is not a physical distance.
+  The no-go-zone electronics (firmware and schematic) are not here either.
+* **A validated assessment.** How `K-03` and `K-08` are computed is
+  provisional, no confidence is defined for them, no threshold is set, and
+  no faculty rater has checked the output. Nothing here should be used to
+  grade a resident.
+* **A skill study with enough surgeons.** Fifteen are too few to establish
+  that time in view tracks skill.
+* **Phase and out-of-body detection.** Procedure time is the whole
   recording, and the phase is taken from the dataset.
-* A larger skill study. Fifteen surgeons are too few to establish that time
-  in view tracks skill.
-* Several seeds per configuration, to measure run-to-run spread.
-* Kalman noise parameters fitted from data. The defaults are starting values.
-* Errors in millimetres. That needs camera calibration and a second view;
-  pixel error from one camera is not a physical distance.
-* The no-go-zone electronics (firmware and schematic are not in this repository).
+* **A precise tip.** On the phantom the detector places the derived tip
+  within 10 px on a fifth of frames, on seen and unseen surgeons alike.
+  Whether that is short training or an inconsistent target was not
+  separated. It did not stop the grading metrics from matching the
+  annotations'.
+* **Carrying over between surgeries.** Going from three to five training
+  surgeries of EndoVis'15 did not improve where the detector looks in an
+  unseen one.
+* **Run-to-run spread and tuned filters.** Every configuration was run with
+  one seed, and the Kalman noise parameters are starting values, not fitted.
 
 ## Tests
 
