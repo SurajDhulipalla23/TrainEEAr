@@ -21,3 +21,24 @@ jobs:
         run: pip install -e ".[dev]"
       - name: Test
         run: pytest -q
+
+  # The learned detector needs PyTorch, which the job above leaves out, so
+  # its tests are skipped there. This job runs them on a CPU build.
+  test-learned:
+    name: learned detector (CPU PyTorch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System libraries for OpenCV
+        run: sudo apt-get update && sudo apt-get install -y libgl1
+      - name: Install PyTorch (CPU build)
+        run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - name: Install
+        run: pip install -e ".[dev,learned]"
+      - name: PyTorch must import, or the learned tests would be skipped silently
+        run: python -c "import torch, torchvision; print(torch.__version__, torchvision.__version__)"
+      - name: Test
+        run: pytest -q -rs
