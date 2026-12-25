@@ -17,6 +17,16 @@ This repository holds the tool-tracking software and its evaluation harness.
 
 ## Findings
 
+![The learned tracker following an instrument in a phantom procedure](docs/tracker_phantom.gif)
+
+*The learned tracker (cyan dot, five outputs a second, with its last second
+as a trail) on a surgeon it was not trained on. The white ring and the
+outline are the reference, annotated once a second. The clip was chosen by
+rule, not by eye: the video with the median accuracy of the fifteen, and its
+first ten seconds in which an instrument is annotated throughout. Frames from
+the pituitary phantom dataset of Das et al. (2024), CC BY-NC-SA 4.0; see
+[Licence](#licence).*
+
 The question this repository set out to answer: can a tool tracker for this
 trainer support objective grading of a resident's technique? It is answered
 on public data only, because there are no recordings from the physical
@@ -417,8 +427,9 @@ python -m traineear.learned --pituitary $PHANTOM models/pituitary-5fold   # trai
 Training takes about half an hour per model on an Apple M3 Pro, and the
 evaluation about 80 minutes.
 
-The dataset is licensed CC BY-NC-SA 4.0. None of its videos or annotations
-and no trained weights are in this repository. Reference: Das et al.,
+The dataset is licensed CC BY-NC-SA 4.0. Apart from the ten-second clip at
+the top of this page, which carries that licence, none of its videos or
+annotations and no trained weights are in this repository. Reference: Das et al.,
 "Automated surgical skill assessment in endoscopic pituitary surgery using
 real-time instrument tracking on a high-fidelity bench-top phantom", 2024,
 [arXiv:2409.17025](https://arxiv.org/abs/2409.17025).
@@ -608,6 +619,16 @@ would be a separate piece of work:
   unseen one.
 * **Run-to-run spread and tuned filters.** Every configuration was run with
   one seed, and the Kalman noise parameters are starting values, not fitted.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE).
+
+The clip [docs/tracker_phantom.gif](docs/tracker_phantom.gif) is not. It is
+adapted from the pituitary phantom dataset of Das et al. (2024) and is
+licensed CC BY-NC-SA 4.0, as that dataset is; attribution and the changes
+made are in [docs/NOTICE.md](docs/NOTICE.md). It is made by
+`scripts/make_demo.py` from the dataset and the cached tracks.
 
 ## Tests
 
