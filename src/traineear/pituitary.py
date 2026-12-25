@@ -22,7 +22,7 @@ Frames are cropped to the bounding box of the circular endoscope view, so
 every method sees the view and not the black surround.
 
 Data: https://doi.org/10.5522/04/26511049 (CC BY-NC-SA 4.0), not
-redistributed here. Reference: Das et al., "Automated surgical skill
+redistributed here apart from one ten-second clip (see docs/NOTICE.md). Reference: Das et al., "Automated surgical skill
 assessment in endoscopic pituitary surgery using real-time instrument tracking
 on a high-fidelity bench-top phantom", 2024, arXiv:2409.17025.
 """
