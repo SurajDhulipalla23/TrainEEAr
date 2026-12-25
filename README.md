@@ -74,9 +74,11 @@ error on occluded frames, jitter, and per-frame latency.
 ## Results
 
 There are no recordings from the physical trainer, and none will be added, so
-this repository does not report device performance. It reports two things: how
-the methods do on real surgical video from a public dataset, and how they
-respond to controlled conditions in rendered sequences.
+this repository does not report device performance. It reports three things:
+how the methods do on real surgical video from a public dataset, how they do
+on public videos of the endonasal approach performed on a bench-top phantom
+(the closest public data to the trainer), and how they respond to controlled
+conditions in rendered sequences.
 
 ### Real surgery: EndoVis'15 rigid instruments
 
@@ -250,13 +252,155 @@ trained weights are in this repository. Reference: Bodenstedt et al.,
 "Comparative evaluation of instrument segmentation and tracking methods in
 minimally invasive surgery", 2018.
 
+### An endonasal phantom: 15 surgeons on a bench-top model
+
+The pituitary phantom dataset of Das et al. (2024): fifteen videos of the
+nasal phase of the endoscopic transsphenoidal approach, each by a different
+surgeon (ten novices, five experts) on a commercial bench-top phantom,
+1280x720 at 25 frames per second, about three hours in total. One frame per
+second is annotated with an outline of each instrument, or marked as having no
+instrument in view.
+
+The dataset does not label tips. The target here is derived from each
+outline: the vertex farthest from where the outline meets the edge of the
+endoscope view, that is, the far end of the visible part of the instrument.
+It is a definition, not ground truth. Frames are cropped to the endoscope
+view, which is 620 to 820 px wide depending on the video.
+
+| Annotated frames | Count |
+|---|---|
+| Instrument with a derived tip | 5,112 |
+| No instrument in view | 5,824 |
+| Instrument in view but no tip derivable (not scored) | 63 |
+
+Every method was run on every fifth video frame and scored on the annotated
+ones:
+
+| Method | Detection rate | False outputs (no instrument) | Accuracy @ 10 px | Median error (px) | P95 error (px) |
+|---|---|---|---|---|---|
+| `topmost` | 100.0% | 99.9% | 0.0% | 430.4 | 623.0 |
+| `topmost+legacy-kf` | 100.0% | 99.9% | 0.0% | 426.8 | 621.0 |
+| `topmost+kf` | 100.0% | 99.9% | 0.0% | 431.1 | 624.3 |
+| `shaft` | 16.4% | 12.4% | 0.0% | 463.7 | 714.8 |
+| `shaft+kf` | 20.5% | 15.1% | 0.0% | 435.6 | 707.7 |
+| `learned` | 92.4% | 12.8% | 19.4% | 21.5 | 127.1 |
+| `learned+kf` | 97.2% | 21.6% | 19.1% | 23.2 | 205.7 |
+
+![Share of frames within an error tolerance, by method](results/pituitary-phantom/error_curve_recorded.png)
+
+The learned rows are five-fold by surgeon: the videos are split into five
+folds of three (one expert and two novices each), and each video is scored by
+a model trained only on the twelve surgeons in the other four folds. It is
+the network described above, trained on 8,300 to 9,100 annotated frames per
+model, including the frames with no instrument.
+
+What these runs show:
+
+* The threshold methods fail here as they do on EndoVis. The original
+  heuristic reports a point on every frame, instrument or not, about 430 px
+  from the tip.
+* The learned detector finds the instrument but does not place the tip
+  precisely. It reports on 92% of frames that have an instrument and on 13%
+  of frames that do not, so its in-view decision is right on about 90% of
+  annotated frames. Its typical error is 21 px, about 3% of the view width:
+  19% of instrument frames are within 10 px, 43% within 20 px and 75% within
+  50 px.
+* The Kalman filter does not help. It raises detections from 92% to 97% and
+  false outputs from 13% to 22%, most likely because it coasts on after the
+  instrument has left the view.
+
+Per video, for `learned`:
+
+| Video | Surgeon | Frames (instrument / none) | Detection rate | False outputs | Accuracy @ 10 px | Median error (px) | P95 error (px) |
+|---|---|---|---|---|---|---|---|
+| 1 | novice | 451 / 334 | 97% | 5% | 22.0% | 19.2 | 106.2 |
+| 2 | novice | 602 / 746 | 95% | 21% | 18.1% | 25.0 | 177.0 |
+| 3 | expert | 237 / 138 | 93% | 20% | 19.0% | 20.9 | 100.4 |
+| 4 | expert | 218 / 323 | 96% | 12% | 16.1% | 26.3 | 154.3 |
+| 5 | expert | 353 / 132 | 99% | 3% | 31.2% | 15.1 | 53.4 |
+| 6 | expert | 388 / 225 | 95% | 20% | 17.5% | 26.2 | 143.4 |
+| 7 | novice | 183 / 609 | 93% | 9% | 27.3% | 16.6 | 86.8 |
+| 8 | novice | 268 / 364 | 87% | 9% | 19.0% | 21.1 | 105.2 |
+| 9 | novice | 165 / 214 | 88% | 15% | 15.8% | 21.5 | 193.3 |
+| 10 | novice | 409 / 272 | 94% | 8% | 24.9% | 19.0 | 71.4 |
+| 11 | novice | 410 / 322 | 95% | 7% | 17.6% | 22.3 | 85.6 |
+| 12 | novice | 322 / 305 | 94% | 18% | 24.8% | 18.6 | 126.3 |
+| 13 | novice | 281 / 939 | 94% | 14% | 16.0% | 23.8 | 99.0 |
+| 14 | novice | 282 / 363 | 93% | 7% | 20.9% | 19.3 | 124.5 |
+| 15 | expert | 543 / 538 | 78% | 16% | 7.9% | 31.2 | 167.7 |
+
+Video 15 is the weakest. In the frames inspected it is darker and greyer than
+the other fourteen.
+
+#### The limit here is fit, not a new surgeon
+
+On EndoVis each model located its training frames well and an unseen surgery
+badly. Here it locates neither well. The heatmap peak, without the threshold,
+on each model's training frames and on the three surgeons it never saw:
+
+| Model | Frames | Reported | Median peak height | Peak within 10 px | Median peak error (px) |
+|---|---|---|---|---|---|
+| Without fold 1, on its training frames | 4,015 | 95% | 0.50 | 26% | 18.3 |
+| Without fold 1, on fold 1 (unseen) | 1,097 | 95% | 0.45 | 22% | 20.6 |
+| Without fold 2, on its training frames | 3,882 | 95% | 0.52 | 28% | 16.8 |
+| Without fold 2, on fold 2 (unseen) | 1,230 | 94% | 0.46 | 17% | 25.9 |
+| Without fold 3, on its training frames | 4,254 | 95% | 0.44 | 23% | 19.6 |
+| Without fold 3, on fold 3 (unseen) | 858 | 96% | 0.45 | 28% | 16.4 |
+| Without fold 4, on its training frames | 4,175 | 95% | 0.50 | 26% | 18.1 |
+| Without fold 4, on fold 4 (unseen) | 937 | 92% | 0.44 | 18% | 25.2 |
+| Without fold 5, on its training frames | 4,122 | 95% | 0.52 | 29% | 17.0 |
+| Without fold 5, on fold 5 (unseen) | 990 | 84% | 0.25 | 13% | 28.0 |
+
+The gap between seen and unseen surgeons is small, and both are far from the
+93% to 96% the same network reached on its EndoVis training frames. Twelve
+surgeons are enough for the detector to recognise an instrument in the view
+of a thirteenth; what it has not learned is where on the instrument the
+target is. Two causes are possible and were not separated:
+
+* Training was short: 10,000 steps is about nine passes over the frames,
+  against about 86 on EndoVis. The budget was fixed from a timing run before
+  any model was scored, and was not revisited.
+* The derived tip may not be a consistent target. The farthest vertex of an
+  outline can move between the two jaws of an open instrument, or along a
+  blunt end, from one frame to the next.
+
+The low peak heights are why the calibrated thresholds are low (0.05 to 0.07,
+against 0.60 to 0.69 on EndoVis).
+
+One run, one seed. The dataset's paper reports segmentation and multi-object
+tracking scores on instrument outlines, not tip error, so its numbers are not
+comparable with these. Full tables are in
+[results/pituitary-phantom/results.md](results/pituitary-phantom/results.md)
+and [results/pituitary-phantom/learned_fit.md](results/pituitary-phantom/learned_fit.md).
+
+#### Reproducing
+
+Download the fifteen videos, `annotations.csv` and `mosats.csv` (9.7 GB) from
+the [dataset record](https://doi.org/10.5522/04/26511049) into one directory.
+With `PHANTOM` set to that directory:
+
+```bash
+traineear train-pituitary $PHANTOM --steps 10000 --out models/pituitary-5fold
+traineear eval --pituitary $PHANTOM --learned models/pituitary-5fold --out results/pituitary-phantom
+python -m traineear.learned --pituitary $PHANTOM models/pituitary-5fold   # training fit against unseen surgeons
+```
+
+Training takes about half an hour per model on an Apple M3 Pro, and the
+evaluation about 80 minutes.
+
+The dataset is licensed CC BY-NC-SA 4.0. None of its videos or annotations
+and no trained weights are in this repository. Reference: Das et al.,
+"Automated surgical skill assessment in endoscopic pituitary surgery using
+real-time instrument tracking on a high-fidelity bench-top phantom", 2024,
+[arXiv:2409.17025](https://arxiv.org/abs/2409.17025).
+
 ### Controlled conditions: synthetic sequences
 
 Seven rendered sequences, each isolating one condition that breaks threshold
 tracking, with a dark tool on a bright background. That is the regime the
 threshold methods were designed for, and the appearance model is chosen by
 hand, so these numbers show how each method responds to a condition when its
-premise holds. They say nothing about real surgery, as the table above shows.
+premise holds. They say nothing about real surgery, as the tables above show.
 
 ```bash
 traineear eval --synthetic --out results/synthetic
@@ -301,15 +445,20 @@ Full tables are in [results/synthetic/results.md](results/synthetic/results.md).
 
 ## Not done yet
 
-* Training data from other sources for the learned detector. Going from
-  three to five training surgeries of this dataset did not improve where it
-  looks in an unseen surgery; other public instrument datasets, with more
-  varied instruments and views, are the obvious additions.
+* A better tip target on the phantom dataset. The detector finds the
+  instrument but places the derived tip within 10 px on only a fifth of
+  frames, on seen and unseen surgeons alike. Longer training and hand-labelled
+  tips on a sample of frames would show which of the two is the cause.
+* Training data from other sources for the EndoVis detector. Going from
+  three to five training surgeries of that dataset did not improve where it
+  looks in an unseen surgery.
+* Path metrics for grading: time with an instrument in view, path length,
+  speed and smoothness, and how they relate to the phantom dataset's
+  expert and novice labels and skill scores.
 * Several seeds per configuration, to measure run-to-run spread.
 * Kalman noise parameters fitted from data. The defaults are starting values.
 * Errors in millimetres. That needs camera calibration and a second view;
   pixel error from one camera is not a physical distance.
-* Comparing a resident's tool path with an expert's.
 * The no-go-zone electronics (firmware and schematic are not in this repository).
 
 ## Tests

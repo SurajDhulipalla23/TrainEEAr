@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import cv2
 
-from . import synthetic
+from . import pituitary, synthetic
 from .endovis import find_recordings
 from .evaluate import evaluate
 from .report import to_markdown, write_report
@@ -85,6 +86,8 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     elif args.endovis15 or args.endovis15_test:
         recordings = find_recordings(args.endovis15, args.endovis15_test)
         sessions = [r.session() for r in recordings]
+    elif args.pituitary:
+        sessions = [r.session(args.stride) for r in pituitary.find_recordings(args.pituitary)]
     else:
         sessions = discover_sessions(args.data)
         if not sessions:
@@ -93,14 +96,16 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     methods = list(args.methods or METHODS)
     checkpoint_for = None
     if args.learned:
-        if not (args.endovis15 or args.endovis15_test):
-            print("--learned needs EndoVis'15 data: its checkpoints are per held-out surgery")
+        if not (args.endovis15 or args.endovis15_test or args.pituitary):
+            print("--learned needs --endovis15 or --pituitary: its checkpoints are per held-out group")
             return 1
         from .learned import held_out_checkpoint
 
         if args.methods is None:
             methods += LEARNED_METHODS
-        checkpoint_for = lambda s: held_out_checkpoint(args.learned, s.meta["surgery"])
+        checkpoint_for = lambda s: held_out_checkpoint(
+            args.learned, s.meta.get("held_out_group") or s.meta["surgery"]
+        )
     elif any(m in LEARNED_METHODS for m in methods):
         print("learned methods need --learned DIR with the trained checkpoints")
         return 1
@@ -108,6 +113,24 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     out = write_report(result, args.out)
     print(to_markdown(result))
     print(f"report written to {out}/")
+    return 0
+
+
+def _cmd_train_pituitary(args: argparse.Namespace) -> int:
+    from .learned import TrainConfig, pituitary_samples, train_leave_one_surgery_out
+
+    cfg = TrainConfig(steps=args.steps, seed=args.seed, input_scale=args.scale)
+    recordings = pituitary.find_recordings(args.root)
+    print(f"loading annotated frames of {len(recordings)} videos")
+    samples = pituitary_samples(recordings, args.scale)
+    summary = train_leave_one_surgery_out(
+        samples, args.out, cfg, device=args.device, prescaled=True
+    )
+    summary["folds_of_videos"] = {r.name: r.fold for r in recordings}
+    (Path(args.out) / "training.json").write_text(json.dumps(summary, indent=2) + "\n")
+    for name, fold in summary["folds"].items():
+        print(f"{name}: trained on {fold['train_frames']} frames in {fold['seconds']:.0f} s")
+    print(f"checkpoints written to {args.out}/")
     return 0
 
 
@@ -164,10 +187,21 @@ def build_parser() -> argparse.ArgumentParser:
         help="also use the EndoVis'15 test set: its Testing directory and its ground-truth directory",
     )
     p.add_argument(
+        "--pituitary",
+        metavar="DIR",
+        help="use the pituitary phantom dataset: the directory with its videos and CSV files",
+    )
+    p.add_argument(
+        "--stride",
+        type=int,
+        default=5,
+        help="with --pituitary: give the trackers every Nth video frame (default 5)",
+    )
+    p.add_argument(
         "--learned",
         metavar="DIR",
-        help="also score the learned detector, using the leave-one-surgery-out "
-        "checkpoints in DIR (from `traineear train-endovis`)",
+        help="also score the learned detector, using the held-out checkpoints in DIR "
+        "(from `traineear train-endovis` or `traineear train-pituitary`)",
     )
     p.add_argument("--methods", nargs="+", choices=METHODS + LEARNED_METHODS)
     p.add_argument("--tolerance", type=float, default=10.0, help="accuracy tolerance in px")
@@ -196,6 +230,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", help="torch device (default: mps, cuda or cpu, whichever exists)")
     p.set_defaults(func=_cmd_train_endovis)
+
+    p = sub.add_parser(
+        "train-pituitary",
+        help="train the learned detector on the pituitary phantom dataset, one model per held-out fold of surgeons",
+    )
+    p.add_argument("root", help="the directory with the dataset's videos and CSV files")
+    p.add_argument("--out", default="models/pituitary-5fold")
+    p.add_argument("--steps", type=int, default=10000, help="gradient steps per model")
+    p.add_argument("--scale", type=float, default=0.5, help="resize factor applied to frames")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--device", help="torch device (default: mps, cuda or cpu, whichever exists)")
+    p.set_defaults(func=_cmd_train_pituitary)
     return parser
 
 

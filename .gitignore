@@ -8,5 +8,6 @@ dist/
 # Recordings and generated sessions are large; keep them out of git.
 data/
 
-# Trained checkpoints are large; retrain with `traineear train-endovis`.
+# Trained checkpoints are large; retrain with `traineear train-endovis`
+# or `traineear train-pituitary`.
 models/
