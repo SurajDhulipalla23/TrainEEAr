@@ -108,6 +108,24 @@ def samples_by_surgery(source) -> dict[str, list[Sample]]:
     return dict(sorted(groups.items()))
 
 
+def pituitary_samples(recordings, scale: float) -> dict[str, list[Sample]]:
+    """Annotated frames of the pituitary phantom dataset, grouped by fold.
+
+    The frames are already resized by ``scale`` (see
+    :meth:`traineear.pituitary.Recording.training_frames`), so train on them
+    with ``prescaled=True`` and ``input_scale=scale``.
+    """
+    largest = max(max(r.view()[2] - r.view()[0], r.view()[3] - r.view()[1]) for r in recordings)
+    canvas = 32 * int(np.ceil(largest * scale / 32))
+    groups: dict[str, list[Sample]] = {}
+    for recording in recordings:
+        groups.setdefault(recording.fold, []).extend(
+            Sample(image, classes, tips)
+            for image, classes, tips in recording.training_frames(scale, canvas)
+        )
+    return dict(sorted(groups.items()))
+
+
 def _scale_point(x: float, y: float, scale: float) -> Point:
     """Map a pixel-centre coordinate into an image resized by ``scale``."""
     return (x + 0.5) * scale - 0.5, (y + 0.5) * scale - 0.5
@@ -269,9 +287,19 @@ def pick_device(name: str | None = None) -> torch.device:
 # ----------------------------------------------------------------- training
 
 
-def train(samples: list[Sample], cfg: TrainConfig, device: torch.device, log=print) -> tuple[ShaftEndNet, list[dict]]:
-    """Train one model on ``samples``. Returns the model and a per-epoch loss history."""
-    samples = [resize_sample(s, cfg.input_scale) for s in samples]
+def train(
+    samples: list[Sample],
+    cfg: TrainConfig,
+    device: torch.device,
+    log=print,
+    prescaled: bool = False,
+) -> tuple[ShaftEndNet, list[dict]]:
+    """Train one model on ``samples``. Returns the model and a per-epoch loss history.
+
+    ``prescaled`` says the samples are already at ``cfg.input_scale``.
+    """
+    if not prescaled:
+        samples = [resize_sample(s, cfg.input_scale) for s in samples]
     torch.manual_seed(cfg.seed)
     rng = np.random.default_rng(cfg.seed)
     model = ShaftEndNet(cfg.pretrained).to(device)
@@ -347,7 +375,11 @@ def _heatmap(model: ShaftEndNet, image: np.ndarray, device: torch.device) -> np.
 
 
 def calibrate_threshold(
-    model: ShaftEndNet, samples: list[Sample], cfg: TrainConfig, device: torch.device
+    model: ShaftEndNet,
+    samples: list[Sample],
+    cfg: TrainConfig,
+    device: torch.device,
+    prescaled: bool = False,
 ) -> float:
     """Peak height that ``train_detection_rate`` of the training frames reach.
 
@@ -356,7 +388,11 @@ def calibrate_threshold(
     """
     model.eval()
     peaks = [
-        float(_heatmap(model, resize_sample(s, cfg.input_scale).image, device).max())
+        float(
+            _heatmap(
+                model, s.image if prescaled else resize_sample(s, cfg.input_scale).image, device
+            ).max()
+        )
         for s in samples
         if s.points
     ]
@@ -373,18 +409,22 @@ def train_leave_one_surgery_out(
     cfg: TrainConfig | None = None,
     device: str | None = None,
     log=print,
+    prescaled: bool = False,
 ) -> dict:
-    """Train one model per surgery, each on every other surgery.
+    """Train one model per group, each on every other group.
 
-    ``source`` is a list of recordings or the path of the extracted training
-    set. Writes ``<out_dir>/<surgery>.pt`` (the model that has NOT seen that
-    surgery, in any of its recordings) and ``<out_dir>/training.json``.
+    ``source`` is a list of EndoVis recordings, the path of the extracted
+    EndoVis training set, or samples already grouped (``{group: [Sample]}``,
+    e.g. from :func:`pituitary_samples`). A group is whatever must be held out
+    together: a surgery, or a fold of surgeons. Writes ``<out_dir>/<group>.pt``
+    (the model that has NOT seen that group) and ``<out_dir>/training.json``.
+    ``prescaled`` says the samples are already at ``cfg.input_scale``.
     """
     cfg = cfg or TrainConfig()
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     dev = pick_device(device)
-    data = samples_by_surgery(source)
+    data = source if isinstance(source, dict) else samples_by_surgery(source)
     if len(data) < 2:
         raise ValueError("leave-one-surgery-out needs at least two surgeries")
 
@@ -394,8 +434,8 @@ def train_leave_one_surgery_out(
         samples = [s for n in train_names for s in data[n]]
         log(f"fold: hold out {held_out}, train on {', '.join(train_names)} ({len(samples)} frames)")
         start = time.time()
-        model, history = train(samples, cfg, dev, log)
-        threshold = calibrate_threshold(model, samples, cfg, dev)
+        model, history = train(samples, cfg, dev, log, prescaled)
+        threshold = calibrate_threshold(model, samples, cfg, dev, prescaled)
         log(f"  threshold {threshold:.3f} (fires on {cfg.train_detection_rate:.0%} of training frames)")
         save_checkpoint(
             out_dir / f"{held_out}.pt",
@@ -504,11 +544,14 @@ class LearnedDetector:
 # ------------------------------------------------------------ diagnostics
 
 
-def fit_report(source, models_dir: Path | str, tolerance_px: float = 10.0) -> dict:
-    """Compare each fold's model on its training frames and on its held-out surgery.
+def fit_report(
+    source, models_dir: Path | str, tolerance_px: float = 10.0, prescaled: bool = False
+) -> dict:
+    """Compare each fold's model on its training frames and on its held-out group.
 
-    ``source`` is a list of recordings or the path of the extracted training
-    set, and must be the data the models were trained on.
+    ``source`` is what :func:`train_leave_one_surgery_out` takes, and must be
+    the data the models were trained on. With ``prescaled`` the samples are
+    already at the models' input scale; errors are still in full-size pixels.
 
     For every annotated frame the heatmap peak is located without applying the
     detection threshold, so the report separates two failures: the peak being
@@ -520,17 +563,25 @@ def fit_report(source, models_dir: Path | str, tolerance_px: float = 10.0) -> di
     The held-out numbers are a diagnostic, not an operating point: choosing a
     threshold from them would be selecting on the test surgeries.
     """
-    data = samples_by_surgery(source)
+    data = source if isinstance(source, dict) else samples_by_surgery(source)
 
     def measure(detector: LearnedDetector, samples: list[Sample]) -> dict:
+        def full_size(x: float, y: float) -> Point:
+            return (x + 0.5) / detector.scale - 0.5, (y + 0.5) / detector.scale - 0.5
+
         peaks, errors = [], []
         for s in samples:
             if not s.points:
                 continue
-            (x, y), peak = decode_peak(detector.heatmap(s.image), -np.inf)
-            x, y = (x + 0.5) / detector.scale - 0.5, (y + 0.5) / detector.scale - 0.5
+            if prescaled:
+                heat = _heatmap(detector.model, s.image, detector.device)
+                points = [full_size(px, py) for px, py in s.points]
+            else:
+                heat, points = detector.heatmap(s.image), s.points
+            found, peak = decode_peak(heat, -np.inf)
+            x, y = full_size(*found)
             peaks.append(peak)
-            errors.append(min(float(np.hypot(x - px, y - py)) for px, py in s.points))
+            errors.append(min(float(np.hypot(x - px, y - py)) for px, py in points))
         peaks, errors = np.array(peaks), np.array(errors)
         return {
             "frames": len(peaks),
@@ -573,8 +624,13 @@ def main(argv: list[str] | None = None) -> int:
     import argparse
 
     parser = argparse.ArgumentParser(prog="python -m traineear.learned", description=main.__doc__)
-    parser.add_argument("root", help="the extracted EndoVis'15 Training directory")
-    parser.add_argument("models", help="directory of leave-one-surgery-out checkpoints")
+    parser.add_argument(
+        "root", help="the extracted EndoVis'15 Training directory, or the phantom dataset directory"
+    )
+    parser.add_argument("models", help="directory of held-out checkpoints")
+    parser.add_argument(
+        "--pituitary", action="store_true", help="ROOT is the pituitary phantom dataset directory"
+    )
     parser.add_argument(
         "--test",
         nargs=2,
@@ -583,9 +639,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--json", metavar="PATH", help="also write the report as JSON")
     args = parser.parse_args(argv)
-    from .endovis import find_recordings
+    if args.pituitary:
+        from . import pituitary
 
-    report = fit_report(find_recordings(args.root, args.test), args.models)
+        first = next(iter(sorted(Path(args.models).glob("*.pt"))))
+        scale = float(torch.load(first, map_location="cpu", weights_only=True)["config"]["input_scale"])
+        samples = pituitary_samples(pituitary.find_recordings(args.root), scale)
+        report = fit_report(samples, args.models, prescaled=True)
+    else:
+        from .endovis import find_recordings
+
+        report = fit_report(find_recordings(args.root, args.test), args.models)
     if args.json:
         Path(args.json).write_text(json.dumps(report, indent=2) + "\n")
     print(fit_report_markdown(report))

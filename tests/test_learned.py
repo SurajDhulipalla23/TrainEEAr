@@ -231,3 +231,33 @@ def test_holding_out_a_surgery_removes_all_of_its_recordings(tmp_path):
     assert len(result.records["learned"]) == 10
     report = learned.fit_report(recordings, out)
     assert report["folds"]["OP1"]["held_out"]["frames"] == 5
+
+
+def test_training_on_the_phantom_dataset_holds_out_a_fold(tmp_path):
+    from test_pituitary import make_dataset
+
+    from traineear import pituitary
+
+    recordings = pituitary.find_recordings(make_dataset(tmp_path / "phantom"))
+    samples = learned.pituitary_samples(recordings, 0.5)
+    assert {fold: len(group) for fold, group in samples.items()} == {"fold1": 8, "fold2": 4}
+    assert {s.image.shape for group in samples.values() for s in group} == {(128, 128, 3)}
+
+    cfg = learned.TrainConfig(steps=1, batch_size=2, pretrained=False, input_scale=0.5)
+    out = tmp_path / "models"
+    summary = learned.train_leave_one_surgery_out(
+        samples, out, cfg, device="cpu", log=lambda *_: None, prescaled=True
+    )
+    assert summary["folds"]["fold1"]["trained_on"] == ["fold2"]
+    assert summary["folds"]["fold1"]["train_frames"] == 4
+
+    sessions = [r.session() for r in recordings]
+    result = evaluate(
+        sessions,
+        ["learned"],
+        checkpoint_for=lambda s: learned.held_out_checkpoint(out, s.meta["held_out_group"]),
+    )
+    assert len(result.records["learned"]) == 12
+    report = learned.fit_report(samples, out, prescaled=True)
+    assert report["folds"]["fold2"]["held_out"]["frames"] == 3
+    assert report["folds"]["fold2"]["train"]["frames"] == 6

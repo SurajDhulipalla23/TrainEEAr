@@ -1,0 +1,90 @@
+{
+  "tolerance_px": 10.0,
+  "folds": {
+    "fold1": {
+      "threshold": 0.04565381929278379,
+      "train": {
+        "frames": 4015,
+        "reported": 0.9499377334993774,
+        "median_peak": 0.49941879510879517,
+        "located": 0.2590286425902864,
+        "median_error": 18.300468115727863
+      },
+      "held_out": {
+        "frames": 1097,
+        "reported": 0.9525979945305378,
+        "median_peak": 0.44708314538002014,
+        "located": 0.21969006381039197,
+        "median_error": 20.59015013141086
+      }
+    },
+    "fold2": {
+      "threshold": 0.061874761618673946,
+      "train": {
+        "frames": 3882,
+        "reported": 0.9497681607418856,
+        "median_peak": 0.5165078938007355,
+        "located": 0.2779495105615662,
+        "median_error": 16.815008433277875
+      },
+      "held_out": {
+        "frames": 1230,
+        "reported": 0.9422764227642276,
+        "median_peak": 0.4613461494445801,
+        "located": 0.17317073170731706,
+        "median_error": 25.850731539228534
+      }
+    },
+    "fold3": {
+      "threshold": 0.056375072151422644,
+      "train": {
+        "frames": 4254,
+        "reported": 0.9499294781382228,
+        "median_peak": 0.44345971941947937,
+        "located": 0.2315467795016455,
+        "median_error": 19.556579320765074
+      },
+      "held_out": {
+        "frames": 858,
+        "reported": 0.9592074592074592,
+        "median_peak": 0.4478675574064255,
+        "located": 0.28205128205128205,
+        "median_error": 16.42765676022845
+      }
+    },
+    "fold4": {
+      "threshold": 0.059290134161710834,
+      "train": {
+        "frames": 4175,
+        "reported": 0.9499401197604791,
+        "median_peak": 0.5031664371490479,
+        "located": 0.2629940119760479,
+        "median_error": 18.115099850870774
+      },
+      "held_out": {
+        "frames": 937,
+        "reported": 0.9231590181430096,
+        "median_peak": 0.4371490776538849,
+        "located": 0.17716115261472787,
+        "median_error": 25.234072799505334
+      }
+    },
+    "fold5": {
+      "threshold": 0.07458854615688332,
+      "train": {
+        "frames": 4122,
+        "reported": 0.9497816593886463,
+        "median_peak": 0.5159773528575897,
+        "located": 0.2852983988355167,
+        "median_error": 17.03718256877668
+      },
+      "held_out": {
+        "frames": 990,
+        "reported": 0.8424242424242424,
+        "median_peak": 0.2469218447804451,
+        "located": 0.1303030303030303,
+        "median_error": 27.999102982663686
+      }
+    }
+  }
+}
