@@ -1,0 +1,1583 @@
+{
+  "case_id": "pituitary-06",
+  "spec_version": "0.1",
+  "results": [
+    {
+      "id": "K-03",
+      "value": 1.4833091436865022,
+      "method": "auto",
+      "confidence": null,
+      "status": "needs review",
+      "evidence": [
+        {
+          "source": "ENDO",
+          "start_s": 23.0,
+          "end_s": 23.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 23.4,
+          "end_s": 23.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 23.8,
+          "end_s": 24.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 24.8,
+          "end_s": 25.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 25.4,
+          "end_s": 25.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 26.8,
+          "end_s": 35.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 39.0,
+          "end_s": 41.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 42.2,
+          "end_s": 42.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 43.0,
+          "end_s": 43.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 44.6,
+          "end_s": 81.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 82.0,
+          "end_s": 82.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 82.6,
+          "end_s": 84.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 90.4,
+          "end_s": 105.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 107.4,
+          "end_s": 107.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 121.8,
+          "end_s": 140.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 144.4,
+          "end_s": 148.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 148.4,
+          "end_s": 150.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 150.6,
+          "end_s": 150.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 151.2,
+          "end_s": 151.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 152.2,
+          "end_s": 153.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 153.2,
+          "end_s": 154.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 154.8,
+          "end_s": 175.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 176.2,
+          "end_s": 182.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 182.6,
+          "end_s": 182.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 183.0,
+          "end_s": 191.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 191.2,
+          "end_s": 194.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 194.6,
+          "end_s": 199.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 199.8,
+          "end_s": 240.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 241.8,
+          "end_s": 242.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 243.6,
+          "end_s": 243.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 244.2,
+          "end_s": 244.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 244.8,
+          "end_s": 245.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 245.6,
+          "end_s": 246.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 246.2,
+          "end_s": 252.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 252.8,
+          "end_s": 253.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 253.2,
+          "end_s": 253.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 254.8,
+          "end_s": 255.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 256.6,
+          "end_s": 258.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 258.8,
+          "end_s": 259.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 259.6,
+          "end_s": 260.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 260.2,
+          "end_s": 262.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 262.2,
+          "end_s": 262.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 262.8,
+          "end_s": 278.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 278.4,
+          "end_s": 278.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 279.0,
+          "end_s": 279.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 279.8,
+          "end_s": 280.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 281.8,
+          "end_s": 282.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 282.2,
+          "end_s": 282.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 282.6,
+          "end_s": 283.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 284.0,
+          "end_s": 284.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 284.4,
+          "end_s": 285.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 285.6,
+          "end_s": 289.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 289.6,
+          "end_s": 289.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 290.0,
+          "end_s": 290.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 291.4,
+          "end_s": 292.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 292.2,
+          "end_s": 296.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 296.8,
+          "end_s": 298.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 300.8,
+          "end_s": 301.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 301.2,
+          "end_s": 301.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 302.2,
+          "end_s": 303.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 304.4,
+          "end_s": 304.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 305.2,
+          "end_s": 305.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 307.0,
+          "end_s": 307.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 308.4,
+          "end_s": 311.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 312.8,
+          "end_s": 313.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 313.8,
+          "end_s": 318.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 318.8,
+          "end_s": 319.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 319.6,
+          "end_s": 321.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 322.0,
+          "end_s": 322.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 322.4,
+          "end_s": 322.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 322.8,
+          "end_s": 323.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 323.2,
+          "end_s": 326.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 326.8,
+          "end_s": 334.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 334.6,
+          "end_s": 337.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 337.8,
+          "end_s": 340.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 341.0,
+          "end_s": 341.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 345.0,
+          "end_s": 346.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 346.8,
+          "end_s": 347.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 347.8,
+          "end_s": 348.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 348.8,
+          "end_s": 358.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 358.8,
+          "end_s": 359.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 359.2,
+          "end_s": 360.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 360.4,
+          "end_s": 370.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 370.4,
+          "end_s": 373.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 377.6,
+          "end_s": 379.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 379.6,
+          "end_s": 383.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 383.8,
+          "end_s": 386.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 387.4,
+          "end_s": 390.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 390.6,
+          "end_s": 390.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 391.2,
+          "end_s": 391.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 391.6,
+          "end_s": 396.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 396.6,
+          "end_s": 397.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 398.0,
+          "end_s": 400.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 400.4,
+          "end_s": 400.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 400.8,
+          "end_s": 401.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 401.8,
+          "end_s": 404.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 404.6,
+          "end_s": 406.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 406.2,
+          "end_s": 406.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 406.6,
+          "end_s": 416.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 418.0,
+          "end_s": 419.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 419.6,
+          "end_s": 419.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 421.0,
+          "end_s": 424.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 425.2,
+          "end_s": 425.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 426.0,
+          "end_s": 426.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 427.6,
+          "end_s": 428.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 428.6,
+          "end_s": 429.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 429.8,
+          "end_s": 430.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 432.2,
+          "end_s": 432.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 433.2,
+          "end_s": 438.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 438.8,
+          "end_s": 452.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 452.2,
+          "end_s": 452.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 453.0,
+          "end_s": 454.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 454.6,
+          "end_s": 455.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 456.4,
+          "end_s": 457.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 458.2,
+          "end_s": 458.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 458.8,
+          "end_s": 459.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 459.2,
+          "end_s": 461.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 464.4,
+          "end_s": 464.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 465.0,
+          "end_s": 465.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 465.8,
+          "end_s": 466.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 466.4,
+          "end_s": 467.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 467.6,
+          "end_s": 469.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 470.6,
+          "end_s": 470.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 471.0,
+          "end_s": 471.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 471.8,
+          "end_s": 474.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 481.4,
+          "end_s": 481.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 482.0,
+          "end_s": 486.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 486.4,
+          "end_s": 487.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 487.6,
+          "end_s": 489.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 492.0,
+          "end_s": 492.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 493.8,
+          "end_s": 494.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 497.2,
+          "end_s": 497.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 497.8,
+          "end_s": 498.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 499.4,
+          "end_s": 500.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 500.8,
+          "end_s": 501.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 505.2,
+          "end_s": 505.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 506.8,
+          "end_s": 510.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 512.8,
+          "end_s": 513.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 514.2,
+          "end_s": 522.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 527.6,
+          "end_s": 530.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 534.8,
+          "end_s": 537.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 541.0,
+          "end_s": 553.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 557.4,
+          "end_s": 561.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 564.2,
+          "end_s": 564.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 565.4,
+          "end_s": 565.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 565.8,
+          "end_s": 566.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 573.6,
+          "end_s": 573.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 574.4,
+          "end_s": 574.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 578.0,
+          "end_s": 580.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 580.8,
+          "end_s": 582.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 582.6,
+          "end_s": 590.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 590.6,
+          "end_s": 591.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 596.4,
+          "end_s": 600.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 606.0,
+          "end_s": 608.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 608.8,
+          "end_s": 609.6
+        }
+      ],
+      "reviewed_by_human": false
+    },
+    {
+      "id": "K-08",
+      "value": {
+        "nasal": {
+          "path_length_view_widths": 127.22259627838591,
+          "speed_view_widths_per_s": 0.332695073949754,
+          "smoothness_mean_jerk_view_widths_per_s3": 21.286702210008222,
+          "measured_s": 382.3999999999999
+        }
+      },
+      "method": "auto",
+      "confidence": null,
+      "status": "needs review",
+      "evidence": [
+        {
+          "source": "ENDO",
+          "start_s": 23.0,
+          "end_s": 23.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 23.4,
+          "end_s": 23.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 23.8,
+          "end_s": 24.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 24.8,
+          "end_s": 25.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 25.4,
+          "end_s": 25.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 26.8,
+          "end_s": 35.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 39.0,
+          "end_s": 41.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 42.2,
+          "end_s": 42.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 43.0,
+          "end_s": 43.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 44.6,
+          "end_s": 81.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 82.0,
+          "end_s": 82.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 82.6,
+          "end_s": 84.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 90.4,
+          "end_s": 105.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 107.4,
+          "end_s": 107.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 121.8,
+          "end_s": 140.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 144.4,
+          "end_s": 148.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 148.4,
+          "end_s": 150.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 150.6,
+          "end_s": 150.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 151.2,
+          "end_s": 151.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 152.2,
+          "end_s": 153.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 153.2,
+          "end_s": 154.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 154.8,
+          "end_s": 175.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 176.2,
+          "end_s": 182.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 182.6,
+          "end_s": 182.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 183.0,
+          "end_s": 191.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 191.2,
+          "end_s": 194.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 194.6,
+          "end_s": 199.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 199.8,
+          "end_s": 240.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 241.8,
+          "end_s": 242.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 243.6,
+          "end_s": 243.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 244.2,
+          "end_s": 244.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 244.8,
+          "end_s": 245.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 245.6,
+          "end_s": 246.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 246.2,
+          "end_s": 252.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 252.8,
+          "end_s": 253.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 253.2,
+          "end_s": 253.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 254.8,
+          "end_s": 255.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 256.6,
+          "end_s": 258.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 258.8,
+          "end_s": 259.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 259.6,
+          "end_s": 260.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 260.2,
+          "end_s": 262.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 262.2,
+          "end_s": 262.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 262.8,
+          "end_s": 278.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 278.4,
+          "end_s": 278.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 279.0,
+          "end_s": 279.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 279.8,
+          "end_s": 280.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 281.8,
+          "end_s": 282.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 282.2,
+          "end_s": 282.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 282.6,
+          "end_s": 283.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 284.0,
+          "end_s": 284.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 284.4,
+          "end_s": 285.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 285.6,
+          "end_s": 289.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 289.6,
+          "end_s": 289.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 290.0,
+          "end_s": 290.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 291.4,
+          "end_s": 292.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 292.2,
+          "end_s": 296.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 296.8,
+          "end_s": 298.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 300.8,
+          "end_s": 301.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 301.2,
+          "end_s": 301.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 302.2,
+          "end_s": 303.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 304.4,
+          "end_s": 304.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 305.2,
+          "end_s": 305.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 307.0,
+          "end_s": 307.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 308.4,
+          "end_s": 311.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 312.8,
+          "end_s": 313.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 313.8,
+          "end_s": 318.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 318.8,
+          "end_s": 319.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 319.6,
+          "end_s": 321.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 322.0,
+          "end_s": 322.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 322.4,
+          "end_s": 322.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 322.8,
+          "end_s": 323.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 323.2,
+          "end_s": 326.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 326.8,
+          "end_s": 334.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 334.6,
+          "end_s": 337.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 337.8,
+          "end_s": 340.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 341.0,
+          "end_s": 341.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 345.0,
+          "end_s": 346.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 346.8,
+          "end_s": 347.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 347.8,
+          "end_s": 348.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 348.8,
+          "end_s": 358.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 358.8,
+          "end_s": 359.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 359.2,
+          "end_s": 360.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 360.4,
+          "end_s": 370.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 370.4,
+          "end_s": 373.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 377.6,
+          "end_s": 379.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 379.6,
+          "end_s": 383.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 383.8,
+          "end_s": 386.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 387.4,
+          "end_s": 390.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 390.6,
+          "end_s": 390.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 391.2,
+          "end_s": 391.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 391.6,
+          "end_s": 396.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 396.6,
+          "end_s": 397.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 398.0,
+          "end_s": 400.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 400.4,
+          "end_s": 400.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 400.8,
+          "end_s": 401.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 401.8,
+          "end_s": 404.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 404.6,
+          "end_s": 406.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 406.2,
+          "end_s": 406.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 406.6,
+          "end_s": 416.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 418.0,
+          "end_s": 419.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 419.6,
+          "end_s": 419.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 421.0,
+          "end_s": 424.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 425.2,
+          "end_s": 425.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 426.0,
+          "end_s": 426.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 427.6,
+          "end_s": 428.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 428.6,
+          "end_s": 429.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 429.8,
+          "end_s": 430.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 432.2,
+          "end_s": 432.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 433.2,
+          "end_s": 438.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 438.8,
+          "end_s": 452.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 452.2,
+          "end_s": 452.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 453.0,
+          "end_s": 454.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 454.6,
+          "end_s": 455.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 456.4,
+          "end_s": 457.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 458.2,
+          "end_s": 458.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 458.8,
+          "end_s": 459.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 459.2,
+          "end_s": 461.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 464.4,
+          "end_s": 464.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 465.0,
+          "end_s": 465.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 465.8,
+          "end_s": 466.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 466.4,
+          "end_s": 467.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 467.6,
+          "end_s": 469.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 470.6,
+          "end_s": 470.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 471.0,
+          "end_s": 471.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 471.8,
+          "end_s": 474.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 481.4,
+          "end_s": 481.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 482.0,
+          "end_s": 486.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 486.4,
+          "end_s": 487.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 487.6,
+          "end_s": 489.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 492.0,
+          "end_s": 492.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 493.8,
+          "end_s": 494.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 497.2,
+          "end_s": 497.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 497.8,
+          "end_s": 498.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 499.4,
+          "end_s": 500.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 500.8,
+          "end_s": 501.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 505.2,
+          "end_s": 505.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 506.8,
+          "end_s": 510.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 512.8,
+          "end_s": 513.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 514.2,
+          "end_s": 522.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 527.6,
+          "end_s": 530.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 534.8,
+          "end_s": 537.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 541.0,
+          "end_s": 553.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 557.4,
+          "end_s": 561.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 564.2,
+          "end_s": 564.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 565.4,
+          "end_s": 565.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 565.8,
+          "end_s": 566.0
+        },
+        {
+          "source": "ENDO",
+          "start_s": 573.6,
+          "end_s": 573.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 574.4,
+          "end_s": 574.8
+        },
+        {
+          "source": "ENDO",
+          "start_s": 578.0,
+          "end_s": 580.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 580.8,
+          "end_s": 582.4
+        },
+        {
+          "source": "ENDO",
+          "start_s": 582.6,
+          "end_s": 590.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 590.6,
+          "end_s": 591.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 596.4,
+          "end_s": 600.6
+        },
+        {
+          "source": "ENDO",
+          "start_s": 606.0,
+          "end_s": 608.2
+        },
+        {
+          "source": "ENDO",
+          "start_s": 608.8,
+          "end_s": 609.6
+        }
+      ],
+      "reviewed_by_human": false
+    }
+  ]
+}

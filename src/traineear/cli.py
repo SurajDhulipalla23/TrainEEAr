@@ -116,6 +116,54 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_grade(args: argparse.Namespace) -> int:
+    """K-03 and K-08 on the phantom dataset, from annotations and from the tracker."""
+    from . import agreement, grading
+
+    thresholds_path = Path(args.thresholds)
+    if not thresholds_path.exists():
+        print(f"no thresholds file at {thresholds_path}: every result needs review")
+    thresholds = grading.load_thresholds(thresholds_path if thresholds_path.exists() else None)
+    cache, out = Path(args.tracks), Path(args.out)
+    methods = ("learned", "learned+kf")
+    cases = []
+    for rec in pituitary.find_recordings(args.pituitary):
+        paths = {m: cache / f"{rec.name}.{m}.csv" for m in ("annotation", *methods)}
+        if not paths["annotation"].exists():
+            grading.save_track(paths["annotation"], grading.annotation_track(rec))
+        if not all(paths[m].exists() for m in methods):
+            from .learned import held_out_checkpoint
+
+            print(f"tracking {rec.name}")
+            checkpoint = held_out_checkpoint(args.learned, rec.fold)
+            for m, track in grading.tracker_tracks(rec, checkpoint, args.stride).items():
+                grading.save_track(paths[m], track)
+        reference = grading.load_track(paths["annotation"])
+        case = agreement.Case(rec.name, rec.experience, rec.scores["total_mOSATS"])
+        case.metrics[agreement.REFERENCE] = grading.metrics_of(reference)
+        for m in methods:
+            full = grading.load_track(paths[m])
+            same_frames = full.at_frames(reference.frame, reference.step_s)
+            case.metrics[f"{m}, annotated frames"] = grading.metrics_of(same_frames)
+            case.metrics[f"{m}, every frame tracked"] = grading.metrics_of(full)
+            if m == args.report_method:
+                result = grading.case_result(full, thresholds)
+                (out / "cases").mkdir(parents=True, exist_ok=True)
+                (out / "cases" / f"{rec.name}.json").write_text(json.dumps(result, indent=2) + "\n")
+        cases.append(case)
+    notes = [
+        "Each case is tracked by a model that was not trained on its surgeon.",
+        f"`annotated frames`: the tracker's output on the frames that are annotated "
+        f"(one every {reference.step_s:g} s). `every frame tracked`: one every {full.step_s:g} s.",
+        "Phase: nasal, as given by the dataset. No phase is detected.",
+    ]
+    compare = [f"{m}, annotated frames" for m in methods]
+    result = agreement.write_report(cases, out, compare[0], notes, compare)
+    print(agreement.to_markdown(result, notes))
+    print(f"report written to {out}/")
+    return 0
+
+
 def _cmd_train_pituitary(args: argparse.Namespace) -> int:
     from .learned import TrainConfig, pituitary_samples, train_leave_one_surgery_out
 
@@ -230,6 +278,33 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", help="torch device (default: mps, cuda or cpu, whichever exists)")
     p.set_defaults(func=_cmd_train_endovis)
+
+    p = sub.add_parser(
+        "grade",
+        help="checklist criteria K-03 and K-08 on the pituitary phantom dataset: per-case JSON, "
+        "agreement with the annotations, and relation to expertise",
+    )
+    p.add_argument("--pituitary", required=True, metavar="DIR", help="the dataset directory")
+    p.add_argument("--learned", required=True, metavar="DIR", help="held-out-fold checkpoints")
+    p.add_argument("--out", default="results/pituitary-phantom-grading")
+    p.add_argument(
+        "--tracks",
+        default="data/pituitary-phantom/tracks",
+        help="where per-frame tracks are cached (tracking is skipped for cases already there)",
+    )
+    p.add_argument(
+        "--thresholds",
+        default="thresholds.yaml",
+        help="faculty-set thresholds by criterion ID; nothing is defaulted in code",
+    )
+    p.add_argument("--stride", type=int, default=5, help="track every Nth video frame (default 5)")
+    p.add_argument(
+        "--report-method",
+        default="learned",
+        choices=("learned", "learned+kf"),
+        help="tracker whose values go into the per-case JSON files",
+    )
+    p.set_defaults(func=_cmd_grade)
 
     p = sub.add_parser(
         "train-pituitary",

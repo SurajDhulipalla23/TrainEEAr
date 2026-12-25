@@ -1,0 +1,795 @@
+{
+  "cases": 15,
+  "experts": 5,
+  "metrics": [
+    "K-03 ratio",
+    "K-08 path length",
+    "K-08 speed",
+    "K-08 smoothness (jerk)"
+  ],
+  "sources": [
+    "annotation",
+    "learned, annotated frames",
+    "learned, every frame tracked",
+    "learned+kf, annotated frames",
+    "learned+kf, every frame tracked"
+  ],
+  "agreement": {
+    "learned, annotated frames": {
+      "K-03 ratio": {
+        "cases": 15,
+        "spearman": 0.9678571428571429,
+        "median_relative_difference": 0.06265060240963863,
+        "median_ratio": 0.9525691699604744
+      },
+      "K-08 path length": {
+        "cases": 15,
+        "spearman": 0.9571428571428571,
+        "median_relative_difference": 0.08236868213984856,
+        "median_ratio": 0.941106585205719
+      },
+      "K-08 speed": {
+        "cases": 15,
+        "spearman": 0.9214285714285713,
+        "median_relative_difference": 0.07598402971326564,
+        "median_ratio": 0.930742102894897
+      },
+      "K-08 smoothness (jerk)": {
+        "cases": 15,
+        "spearman": 0.9214285714285713,
+        "median_relative_difference": 0.08243842679862665,
+        "median_ratio": 0.9256551345945815
+      }
+    },
+    "learned+kf, annotated frames": {
+      "K-03 ratio": {
+        "cases": 15,
+        "spearman": 0.9749999999999999,
+        "median_relative_difference": 0.15644171779141108,
+        "median_ratio": 0.843558282208589
+      },
+      "K-08 path length": {
+        "cases": 15,
+        "spearman": 0.95,
+        "median_relative_difference": 0.3813956521831951,
+        "median_ratio": 1.3813956521831952
+      },
+      "K-08 speed": {
+        "cases": 15,
+        "spearman": 0.8321428571428571,
+        "median_relative_difference": 0.12645757502275065,
+        "median_ratio": 1.1264575750227506
+      },
+      "K-08 smoothness (jerk)": {
+        "cases": 15,
+        "spearman": 0.8428571428571429,
+        "median_relative_difference": 0.15820788997024257,
+        "median_ratio": 1.1582078899702426
+      }
+    }
+  },
+  "skill": {
+    "annotation": {
+      "K-03 ratio": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 1.5784061696658098,
+        "median_novice": 2.237198182311449,
+        "auc_expert_higher": 0.24,
+        "auc_p": 0.12920412920412921,
+        "spearman_with_score": -0.5005463487333821,
+        "spearman_p": 0.05952940470595294
+      },
+      "K-08 path length": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 30.229894880263828,
+        "median_novice": 34.21622101234374,
+        "auc_expert_higher": 0.52,
+        "auc_p": 0.9530469530469531,
+        "spearman_with_score": 0.19475803387080687,
+        "spearman_p": 0.4846351536484635
+      },
+      "K-08 speed": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 0.12782845688345093,
+        "median_novice": 0.11526376431278357,
+        "auc_expert_higher": 0.6,
+        "auc_p": 0.594072594072594,
+        "spearman_with_score": 0.03822353935782191,
+        "spearman_p": 0.8919310806891931
+      },
+      "K-08 smoothness (jerk)": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 0.3546012269660873,
+        "median_novice": 0.33169777409905493,
+        "auc_expert_higher": 0.64,
+        "auc_p": 0.43956043956043955,
+        "spearman_with_score": 0.13287230348195236,
+        "spearman_p": 0.6337536624633754
+      }
+    },
+    "learned, annotated frames": {
+      "K-03 ratio": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 1.4980237154150198,
+        "median_novice": 1.9967500598978258,
+        "auc_expert_higher": 0.22,
+        "auc_p": 0.09923409923409923,
+        "spearman_with_score": -0.5751732589081773,
+        "spearman_p": 0.027419725802741973
+      },
+      "K-08 path length": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 28.378531170803,
+        "median_novice": 34.93022275175967,
+        "auc_expert_higher": 0.52,
+        "auc_p": 0.9530469530469531,
+        "spearman_with_score": 0.16745550575807694,
+        "spearman_p": 0.5478245217547825
+      },
+      "K-08 speed": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 0.12752713012665257,
+        "median_novice": 0.11282782253113743,
+        "auc_expert_higher": 0.56,
+        "auc_p": 0.7678987678987679,
+        "spearman_with_score": 0.061885730388854525,
+        "spearman_p": 0.8268317316826832
+      },
+      "K-08 smoothness (jerk)": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 0.34762583801154473,
+        "median_novice": 0.31266463599246885,
+        "auc_expert_higher": 0.6,
+        "auc_p": 0.594072594072594,
+        "spearman_with_score": 0.07462691017479516,
+        "spearman_p": 0.7924420755792442
+      }
+    },
+    "learned, every frame tracked": {
+      "K-03 ratio": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 1.4972419227738376,
+        "median_novice": 2.0169802372564636,
+        "auc_expert_higher": 0.2,
+        "auc_p": 0.07525807525807526,
+        "spearman_with_score": -0.5951951128575126,
+        "spearman_p": 0.02175978240217598
+      },
+      "K-08 path length": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 77.11268527479812,
+        "median_novice": 90.66617246982644,
+        "auc_expert_higher": 0.54,
+        "auc_p": 0.8591408591408591,
+        "spearman_with_score": 0.24026224739202343,
+        "spearman_p": 0.3865161348386516
+      },
+      "K-08 speed": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 0.3211820409103295,
+        "median_novice": 0.28412724837121717,
+        "auc_expert_higher": 0.62,
+        "auc_p": 0.5134865134865135,
+        "spearman_with_score": 0.17837651700316892,
+        "spearman_p": 0.5211847881521184
+      },
+      "K-08 smoothness (jerk)": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 19.631589537320508,
+        "median_novice": 15.458684663479861,
+        "auc_expert_higher": 0.7,
+        "auc_p": 0.2544122544122544,
+        "spearman_with_score": 0.4514017981304682,
+        "spearman_p": 0.0935390646093539
+      }
+    },
+    "learned+kf, annotated frames": {
+      "K-03 ratio": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 1.3494505494505495,
+        "median_novice": 1.7623986604507729,
+        "auc_expert_higher": 0.22,
+        "auc_p": 0.09923409923409923,
+        "spearman_with_score": -0.511467359978474,
+        "spearman_p": 0.05405945940540595
+      },
+      "K-08 path length": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 35.390126113641216,
+        "median_novice": 45.83171429804796,
+        "auc_expert_higher": 0.48,
+        "auc_p": 0.9530469530469531,
+        "spearman_with_score": 0.11467061807346574,
+        "spearman_p": 0.6806731932680673
+      },
+      "K-08 speed": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 0.1452976830249007,
+        "median_novice": 0.13890869025152955,
+        "auc_expert_higher": 0.6,
+        "auc_p": 0.594072594072594,
+        "spearman_with_score": 0.09282859558328178,
+        "spearman_p": 0.7405425945740542
+      },
+      "K-08 smoothness (jerk)": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 0.4025978345420427,
+        "median_novice": 0.3820418171333403,
+        "auc_expert_higher": 0.6,
+        "auc_p": 0.594072594072594,
+        "spearman_with_score": 0.0819075843381898,
+        "spearman_p": 0.7697823021769782
+      }
+    },
+    "learned+kf, every frame tracked": {
+      "K-03 ratio": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 1.3584404076207355,
+        "median_novice": 1.7699658567239211,
+        "auc_expert_higher": 0.26,
+        "auc_p": 0.1645021645021645,
+        "spearman_with_score": -0.49326567456998754,
+        "spearman_p": 0.06325936740632594
+      },
+      "K-08 path length": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 101.74718917189072,
+        "median_novice": 127.33574542556093,
+        "auc_expert_higher": 0.5,
+        "auc_p": 1.0,
+        "spearman_with_score": 0.0819075843381898,
+        "spearman_p": 0.7700922990770093
+      },
+      "K-08 speed": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 0.35527338408473896,
+        "median_novice": 0.34943483352836835,
+        "auc_expert_higher": 0.62,
+        "auc_p": 0.5134865134865135,
+        "spearman_with_score": 0.07280674163394649,
+        "spearman_p": 0.7964420355796442
+      },
+      "K-08 smoothness (jerk)": {
+        "cases": 15,
+        "experts": 5,
+        "median_expert": 21.615119109202578,
+        "median_novice": 21.107837263593616,
+        "auc_expert_higher": 0.6,
+        "auc_p": 0.594072594072594,
+        "spearman_with_score": 0.13469247202280102,
+        "spearman_p": 0.6287437125628744
+      }
+    }
+  },
+  "per_case": {
+    "pituitary-01": {
+      "experience": "novice",
+      "score": 38,
+      "annotation": {
+        "K-03 ratio": 1.7356828193832599,
+        "K-08 path length": 42.38715451628585,
+        "K-08 speed": 0.10263233539052263,
+        "K-08 smoothness (jerk)": 0.2848339590111973
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 1.739514348785872,
+        "K-08 path length": 37.64906503656093,
+        "K-08 speed": 0.09483391696866732,
+        "K-08 smoothness (jerk)": 0.2445703044793565
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 1.7501111605157849,
+        "K-08 path length": 93.90408256493095,
+        "K-08 speed": 0.22063929174090946,
+        "K-08 smoothness (jerk)": 12.833154121024684
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.628099173553719,
+        "K-08 path length": 49.202857456738556,
+        "K-08 speed": 0.11311001714192771,
+        "K-08 smoothness (jerk)": 0.3122602055481168
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.6489317134478425,
+        "K-08 path length": 126.87659117629153,
+        "K-08 speed": 0.2749817754145897,
+        "K-08 smoothness (jerk)": 15.591345045760976
+      }
+    },
+    "pituitary-02": {
+      "experience": "novice",
+      "score": 36,
+      "annotation": {
+        "K-03 ratio": 2.226973684210526,
+        "K-08 path length": 61.234135927120036,
+        "K-08 speed": 0.11775795370600006,
+        "K-08 smoothness (jerk)": 0.3448351974295991
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 1.8522571819425444,
+        "K-08 path length": 84.23509152136262,
+        "K-08 speed": 0.13877280316534205,
+        "K-08 smoothness (jerk)": 0.3891333077494484
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 1.8248483249802163,
+        "K-08 path length": 254.07290850830722,
+        "K-08 speed": 0.3737465556168098,
+        "K-08 smoothness (jerk)": 24.297848156491536
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.639225181598063,
+        "K-08 path length": 112.00601605502041,
+        "K-08 speed": 0.15909945462360853,
+        "K-08 smoothness (jerk)": 0.4546193747336183
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.6231816048803378,
+        "K-08 path length": 302.42690874621496,
+        "K-08 speed": 0.37494037781579037,
+        "K-08 smoothness (jerk)": 24.717804970554006
+      }
+    },
+    "pituitary-03": {
+      "experience": "expert",
+      "score": 47,
+      "annotation": {
+        "K-03 ratio": 1.5726141078838174,
+        "K-08 path length": 20.725294331228827,
+        "K-08 speed": 0.10260046698628132,
+        "K-08 smoothness (jerk)": 0.3046875218635121
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 1.4980237154150198,
+        "K-08 path length": 19.808150120397134,
+        "K-08 speed": 0.09904075060198567,
+        "K-08 smoothness (jerk)": 0.28715630745470855
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 1.4972419227738376,
+        "K-08 path length": 61.91282671343822,
+        "K-08 speed": 0.2684858053488213,
+        "K-08 smoothness (jerk)": 16.615862665190804
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.3392226148409894,
+        "K-08 path length": 33.60963480609363,
+        "K-08 speed": 0.13552272099231302,
+        "K-08 smoothness (jerk)": 0.4025978345420427
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.34847409510291,
+        "K-08 path length": 88.64989217318612,
+        "K-08 speed": 0.3322709601693633,
+        "K-08 smoothness (jerk)": 19.74557894778025
+      }
+    },
+    "pituitary-04": {
+      "experience": "expert",
+      "score": 47,
+      "annotation": {
+        "K-03 ratio": 2.454954954954955,
+        "K-08 path length": 26.96601988993249,
+        "K-08 speed": 0.14576226967531075,
+        "K-08 smoothness (jerk)": 0.42550084409080513
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 2.1713147410358564,
+        "K-08 path length": 25.377898895203863,
+        "K-08 speed": 0.12752713012665257,
+        "K-08 smoothness (jerk)": 0.34762583801154473
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 2.1932367149758454,
+        "K-08 path length": 72.07324998027806,
+        "K-08 speed": 0.3211820409103295,
+        "K-08 smoothness (jerk)": 19.631589537320508
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.960431654676259,
+        "K-08 path length": 31.965490265478156,
+        "K-08 speed": 0.1452976830249007,
+        "K-08 smoothness (jerk)": 0.3892492353091487
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 2.017777777777778,
+        "K-08 path length": 89.38678343572028,
+        "K-08 speed": 0.35527338408473896,
+        "K-08 smoothness (jerk)": 21.615119109202578
+      }
+    },
+    "pituitary-05": {
+      "experience": "expert",
+      "score": 43,
+      "annotation": {
+        "K-03 ratio": 1.3739376770538243,
+        "K-08 path length": 30.229894880263828,
+        "K-08 speed": 0.09134336516492118,
+        "K-08 smoothness (jerk)": 0.24657663113831163
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 1.3778409090909092,
+        "K-08 path length": 28.378531170803,
+        "K-08 speed": 0.087601821307122,
+        "K-08 smoothness (jerk)": 0.24735070078639645
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 1.3741496598639455,
+        "K-08 path length": 77.11268527479812,
+        "K-08 speed": 0.2257752692748394,
+        "K-08 smoothness (jerk)": 12.33192046373488
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.307277628032345,
+        "K-08 path length": 35.390126113641216,
+        "K-08 speed": 0.10289442561809471,
+        "K-08 smoothness (jerk)": 0.2855869996666747
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.313109425785482,
+        "K-08 path length": 101.74718917189072,
+        "K-08 speed": 0.2811134587909181,
+        "K-08 smoothness (jerk)": 15.531544713971767
+      }
+    },
+    "pituitary-06": {
+      "experience": "expert",
+      "score": 45,
+      "annotation": {
+        "K-03 ratio": 1.5784061696658098,
+        "K-08 path length": 43.972989167907116,
+        "K-08 speed": 0.12782845688345093,
+        "K-08 smoothness (jerk)": 0.3546012269660873
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 1.4795180722891565,
+        "K-08 path length": 45.83391265170825,
+        "K-08 speed": 0.1280276889712521,
+        "K-08 smoothness (jerk)": 0.3783700093110221
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 1.4833091436865022,
+        "K-08 path length": 127.22259627838591,
+        "K-08 speed": 0.332695073949754,
+        "K-08 smoothness (jerk)": 21.286702210008222
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.3494505494505495,
+        "K-08 path length": 66.24712018981505,
+        "K-08 speed": 0.16357313627114828,
+        "K-08 smoothness (jerk)": 0.5018016497772625
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.3584404076207355,
+        "K-08 path length": 193.0520757063488,
+        "K-08 speed": 0.446879804875808,
+        "K-08 smoothness (jerk)": 28.400524326137567
+      }
+    },
+    "pituitary-07": {
+      "experience": "novice",
+      "score": 24,
+      "annotation": {
+        "K-03 ratio": 4.274193548387097,
+        "K-08 path length": 13.73116672628803,
+        "K-08 speed": 0.08916342030057163,
+        "K-08 smoothness (jerk)": 0.21121591278498852
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 3.533333333333333,
+        "K-08 path length": 11.991906738061946,
+        "K-08 speed": 0.07542079709472922,
+        "K-08 smoothness (jerk)": 0.16930763007565047
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 3.597826086956522,
+        "K-08 path length": 38.62825346077905,
+        "K-08 speed": 0.20902734556698593,
+        "K-08 smoothness (jerk)": 11.826517588671438
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 2.966417910447761,
+        "K-08 path length": 18.968174015096842,
+        "K-08 speed": 0.09390185155988535,
+        "K-08 smoothness (jerk)": 0.2098755367746921
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 2.9730538922155687,
+        "K-08 path length": 57.2997366713678,
+        "K-08 speed": 0.2369716156797681,
+        "K-08 smoothness (jerk)": 13.578421766042302
+      }
+    },
+    "pituitary-08": {
+      "experience": "novice",
+      "score": 24,
+      "annotation": {
+        "K-03 ratio": 2.3236363636363637,
+        "K-08 path length": 27.84913517475848,
+        "K-08 speed": 0.12716500079798393,
+        "K-08 smoothness (jerk)": 0.3283800753910461
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 2.349264705882353,
+        "K-08 path length": 23.198132770439976,
+        "K-08 speed": 0.11835782025734681,
+        "K-08 smoothness (jerk)": 0.3179319477092864
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 2.3418928833455612,
+        "K-08 path length": 68.59057999568859,
+        "K-08 speed": 0.2933728827873756,
+        "K-08 smoothness (jerk)": 15.015296037402706
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.960122699386503,
+        "K-08 path length": 39.677105542041836,
+        "K-08 speed": 0.15319345769128123,
+        "K-08 smoothness (jerk)": 0.4405461911971748
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.9715873996294009,
+        "K-08 path length": 116.92155023173453,
+        "K-08 speed": 0.3918282514468318,
+        "K-08 smoothness (jerk)": 22.150417962627543
+      }
+    },
+    "pituitary-09": {
+      "experience": "novice",
+      "score": 27,
+      "annotation": {
+        "K-03 ratio": 2.296969696969697,
+        "K-08 path length": 15.583774148050958,
+        "K-08 speed": 0.10974488836655605,
+        "K-08 smoothness (jerk)": 0.3612815961070637
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 2.1412429378531073,
+        "K-08 path length": 14.860075464391812,
+        "K-08 speed": 0.11089608555516278,
+        "K-08 smoothness (jerk)": 0.3669820943378037
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 2.2091121495327104,
+        "K-08 path length": 43.311455183698236,
+        "K-08 speed": 0.29584327311269243,
+        "K-08 smoothness (jerk)": 17.497619659948977
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.8855721393034826,
+        "K-08 path length": 23.59399339148527,
+        "K-08 speed": 0.14932907209800803,
+        "K-08 smoothness (jerk)": 0.5306257892352498
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.891,
+        "K-08 path length": 62.1278067826757,
+        "K-08 speed": 0.33875576217380454,
+        "K-08 smoothness (jerk)": 20.52220944622467
+      }
+    },
+    "pituitary-10": {
+      "experience": "novice",
+      "score": 24,
+      "annotation": {
+        "K-03 ratio": 1.6650366748166259,
+        "K-08 path length": 41.56499438343435,
+        "K-08 speed": 0.11387669694091604,
+        "K-08 smoothness (jerk)": 0.3350154728070638
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 1.6814814814814816,
+        "K-08 path length": 36.195652357648285,
+        "K-08 speed": 0.10461171201632452,
+        "K-08 smoothness (jerk)": 0.30739732427565136
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 1.699900299102692,
+        "K-08 path length": 89.49071373179143,
+        "K-08 speed": 0.23775428727893572,
+        "K-08 smoothness (jerk)": 12.406553010719096
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.55125284738041,
+        "K-08 path length": 46.46070469502253,
+        "K-08 speed": 0.11974408426552198,
+        "K-08 smoothness (jerk)": 0.3504487825050833
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.5714285714285714,
+        "K-08 path length": 128.6366627764187,
+        "K-08 speed": 0.30744900281170867,
+        "K-08 smoothness (jerk)": 16.393057923065285
+      }
+    },
+    "pituitary-11": {
+      "experience": "novice",
+      "score": 30,
+      "annotation": {
+        "K-03 ratio": 1.7488372093023257,
+        "K-08 path length": 36.9475229778473,
+        "K-08 speed": 0.10234770907990942,
+        "K-08 smoothness (jerk)": 0.2809492307400531
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 1.7529137529137528,
+        "K-08 path length": 35.547337210892834,
+        "K-08 speed": 0.09454079045450221,
+        "K-08 smoothness (jerk)": 0.2548895664148065
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 1.7577413479052824,
+        "K-08 path length": 114.38191526973421,
+        "K-08 speed": 0.27857261390583127,
+        "K-08 smoothness (jerk)": 17.7987445992509
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.6383442265795207,
+        "K-08 path length": 48.99381693212694,
+        "K-08 speed": 0.12067442594119936,
+        "K-08 smoothness (jerk)": 0.32466503400159535
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.6314454775993237,
+        "K-08 path length": 164.13991784564027,
+        "K-08 speed": 0.3601139048829321,
+        "K-08 smoothness (jerk)": 21.693465080962564
+      }
+    },
+    "pituitary-12": {
+      "experience": "novice",
+      "score": 28,
+      "annotation": {
+        "K-03 ratio": 1.9472049689440993,
+        "K-08 path length": 34.295344515287425,
+        "K-08 speed": 0.11665083168465111,
+        "K-08 smoothness (jerk)": 0.3186927938827946
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 1.7465181058495822,
+        "K-08 path length": 34.31310829262652,
+        "K-08 speed": 0.1147595595071121,
+        "K-08 smoothness (jerk)": 0.29060460280594047
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 1.743421052631579,
+        "K-08 path length": 91.84163120786144,
+        "K-08 speed": 0.27966391963416964,
+        "K-08 smoothness (jerk)": 15.408279071914652
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.5558312655086848,
+        "K-08 path length": 45.2027239010734,
+        "K-08 speed": 0.13026721585323744,
+        "K-08 smoothness (jerk)": 0.329063595962184
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.5542521994134897,
+        "K-08 path length": 127.79489967483033,
+        "K-08 speed": 0.33176246021503236,
+        "K-08 smoothness (jerk)": 18.655253121103833
+      }
+    },
+    "pituitary-13": {
+      "experience": "novice",
+      "score": 24,
+      "annotation": {
+        "K-03 ratio": 4.318021201413427,
+        "K-08 path length": 34.13709750940005,
+        "K-08 speed": 0.14842216308434805,
+        "K-08 smoothness (jerk)": 0.4092272402552469
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 3.10941475826972,
+        "K-08 path length": 40.17240214189057,
+        "K-08 speed": 0.1476926549334212,
+        "K-08 smoothness (jerk)": 0.3948797808333668
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 3.1878914405010437,
+        "K-08 path length": 108.01616003554129,
+        "K-08 speed": 0.34139115055480923,
+        "K-08 smoothness (jerk)": 19.292744436954358
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 2.509240246406571,
+        "K-08 path length": 58.17380291873199,
+        "K-08 speed": 0.16716610034118387,
+        "K-08 smoothness (jerk)": 0.46677528344147157
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 2.6046908315565034,
+        "K-08 path length": 165.782428578524,
+        "K-08 speed": 0.39378249068533194,
+        "K-08 smoothness (jerk)": 24.349811881160036
+      }
+    },
+    "pituitary-14": {
+      "experience": "novice",
+      "score": 24,
+      "annotation": {
+        "K-03 ratio": 2.247422680412371,
+        "K-08 path length": 31.151619922657154,
+        "K-08 speed": 0.1325600847772645,
+        "K-08 smoothness (jerk)": 0.3479947990879384
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 2.2244897959183674,
+        "K-08 path length": 28.585702043106433,
+        "K-08 speed": 0.12216111984233519,
+        "K-08 smoothness (jerk)": 0.32212317258795997
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 2.2724113968033355,
+        "K-08 path length": 73.01341600839085,
+        "K-08 speed": 0.2885905771082647,
+        "K-08 smoothness (jerk)": 15.509090255045068
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.9406528189910979,
+        "K-08 path length": 41.609146431249705,
+        "K-08 speed": 0.14755016464982165,
+        "K-08 smoothness (jerk)": 0.4136348517615973
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.9902617163724894,
+        "K-08 path length": 117.65674782230418,
+        "K-08 speed": 0.38349657047687186,
+        "K-08 smoothness (jerk)": 22.860374182150053
+      }
+    },
+    "pituitary-15": {
+      "experience": "expert",
+      "score": 44,
+      "annotation": {
+        "K-03 ratio": 1.983546617915905,
+        "K-08 path length": 72.17223081559348,
+        "K-08 speed": 0.16629546270874074,
+        "K-08 smoothness (jerk)": 0.5091839016091553
+      },
+      "learned, annotated frames": {
+        "K-03 ratio": 2.1232876712328768,
+        "K-08 path length": 46.1763402537211,
+        "K-08 speed": 0.13702178116831187,
+        "K-08 smoothness (jerk)": 0.42368550769880714
+      },
+      "learned, every frame tracked": {
+        "K-03 ratio": 2.131919905771496,
+        "K-08 path length": 163.13394544821912,
+        "K-08 speed": 0.420015307539182,
+        "K-08 smoothness (jerk)": 25.261544243649666
+      },
+      "learned+kf, annotated frames": {
+        "K-03 ratio": 1.631578947368421,
+        "K-08 path length": 105.95140691954643,
+        "K-08 speed": 0.20297204390717707,
+        "K-08 smoothness (jerk)": 0.6624880307289402
+      },
+      "learned+kf, every frame tracked": {
+        "K-03 ratio": 1.6615667074663403,
+        "K-08 path length": 315.3315388734255,
+        "K-08 speed": 0.5386599570779391,
+        "K-08 smoothness (jerk)": 33.54508585038863
+      }
+    }
+  }
+}
